@@ -1,0 +1,1954 @@
+<!doctype html>
+<!-- Loopcut application code and documentation: MIT License
+
+Copyright (c) 2026 cityedge
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Bundled third-party components retain their respective notices and licenses.
+See "Licenses and source" in the footer and the worker source below. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Loopcut v1.0.0 · MP4 to GIF</title>
+<style>
+:root{color-scheme:dark;--bg:#111217;--panel:#1a1b22;--inset:#121319;--line:#363741;--muted:#adaebd;--text:#f5f3f5;--pink:#ff9fb9;--darkpink:#301520;--radius:16px;font-family:Inter,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+button,select,input,a{font:inherit}
+button,select,input{color:var(--text)}
+button,a,select{touch-action:manipulation}
+button{cursor:pointer}
+button:disabled,fieldset:disabled button,fieldset:disabled input{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+button:not(:disabled):hover,a.action:hover{filter:brightness(1.12)}
+[hidden]{display:none!important}
+.top{border-bottom:1px solid #2c2d35;background:#16171d}
+.top-inner,main{max-width:1172px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+.top-inner{height:63px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:700;letter-spacing:-.9px}
+.brandmark{width:32px;height:29px;display:grid;place-items:center;border-radius:8px;background:var(--pink);color:#24141c}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.brandmark .icon{width:22px;height:22px}
+.lang{background:var(--inset);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;padding:3px;gap:2px}
+.lang button{font-size:13px;border:0;border-radius:6px;color:var(--muted);padding:4px 10px;background:transparent;min-height:28px}
+.lang button[aria-pressed=true]{background:#373741;color:white}
+main{padding-top:clamp(21px,4vh,42px);padding-bottom:36px}
+.intro{margin:0 0 22px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.055em;margin:0 0 7px;font-weight:720}
+h1 span{color:var(--pink);font-weight:430;font-size:.76em;letter-spacing:-.08em;display:inline-block;transform:translateY(-2px);margin:0 .11em}
+.intro p{margin:0;color:var(--muted);font-size:15px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(278px,1fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.panelhead{padding:15px 18px;min-height:57px}
+h2,h3{margin:0;font-weight:650}
+h2{font-size:17px;letter-spacing:.01em}
+h3{font-size:15px}
+.heading{display:flex;align-items:center;gap:10px}
+.heading .icon{color:var(--pink);width:17px;height:17px}
+.subtle{font-size:13px;color:var(--muted)}
+.credits{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
+.credits p{margin:.3rem 0}.credits summary{cursor:pointer;width:fit-content}
+.credits a{color:var(--pink);text-underline-offset:2px}.credits a:focus-visible,.credits summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.tabs{display:flex;gap:3px;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--inset)}
+.tabs button{border:none;background:transparent;color:var(--muted);border-radius:4px;padding:3px 10px;font-size:13px;line-height:1.5}
+.tabs button[aria-pressed=true]{background:#33343e;color:white}
+.tabs button:disabled{color:#82828d}
+.screen{height:clamp(258px,30vw,374px);display:grid;place-items:center;position:relative;background:#090a0e;border-block:1px solid #30303a}
+.screen.empty{background:radial-gradient(ellipse at center,rgba(64,38,57,.48),transparent 70%),radial-gradient(#31303b .8px,transparent 1px),#101116;background-size:auto,14px 14px,auto}
+.screen.over{outline:2px dashed var(--pink);outline-offset:-7px}
+.key-stage{position:absolute;inset:0;display:grid;place-items:center;container-type:size}
+#keyCanvas{display:block;width:min(100cqw,calc(100cqh * var(--frame-ratio)));height:auto}
+#keyCanvas.picking{cursor:crosshair;touch-action:manipulation}
+.checker{background-color:#484a55;background-image:conic-gradient(#666976 25%,transparent 0 50%,#666976 0 75%,transparent 0);background-size:18px 18px}
+.pick-hint{margin:0;padding:8px 18px;color:var(--pink);background:#272129;font-size:14px}
+.emptybox{text-align:center;padding:18px;display:flex;align-items:center;flex-direction:column}
+.film{position:relative;width:58px;height:45px;margin:0 0 18px;isolation:isolate}
+.film::before,.film::after{content:"";position:absolute;inset:4px 7px;border-radius:6px;border:1.5px solid #a37791;transform:translate(-8px,-5px) rotate(-12deg);background:#392a39;z-index:-1}
+.film::after{border-color:#ffb1c9;transform:translate(4px,3px) rotate(5deg);background:linear-gradient(170deg,#553449,#30232e);z-index:0}
+.film i{position:absolute;z-index:1;left:27px;top:18px;border-block:6px solid transparent;border-left:9px solid #ffb4cc;transform:rotate(5deg)}
+.emptybox h3{font-size:18px}
+.emptybox p{color:var(--muted);margin:3px 0 14px;font-size:14px}
+.screen video,.screen img{display:block;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.btn,.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#292a33;border:1px solid #4a4b58;border-radius:8px;color:var(--text);padding:8px 13px;line-height:1.45;text-decoration:none;font-weight:550;font-size:14px;min-height:36px}
+.btn .icon,.action .icon{width:16px;height:16px}
+.btn:disabled{color:#9899a7;background:#25262e;border-color:#393a44}
+.filebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.filemeta{min-width:0}
+#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;display:block}
+#filemeta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.filebar .btn{flex:none}
+.trim{padding:16px 18px 18px}
+.timevalue{font-family:ui-monospace,Consolas,monospace;color:var(--pink);font-size:13px}
+.rail{position:relative;height:32px;margin:9px 6px 3px}
+.track,.band{height:5px;position:absolute;top:14px;border-radius:4px}
+.track{width:100%;background:#373843}.band{background:var(--pink);left:0;width:0}
+.rail input{position:absolute;inset:0 -7px;height:32px;width:calc(100% + 14px);appearance:none;background:none;pointer-events:none;margin:0}
+.rail input::-webkit-slider-thumb{appearance:none;pointer-events:auto;border:2px solid #18191e;cursor:ew-resize;width:14px;height:22px;background:var(--pink);border-radius:4px}
+.rail input::-moz-range-thumb{pointer-events:auto;cursor:ew-resize;width:10px;height:18px;background:var(--pink);border:2px solid #18191e;border-radius:4px}
+.rail input:disabled::-webkit-slider-thumb{background:#666773;cursor:default}
+.timefields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label,.settings label,.field-title{display:block;font-size:14px;font-weight:550;margin-bottom:6px}
+.timebox{display:flex;align-items:center;background:var(--inset);border:1px solid #40414d;border-radius:8px;overflow:hidden}
+.timebox input{width:100%;min-width:0;background:transparent;border:0;font-variant-numeric:tabular-nums;padding:7px 10px;font-size:15px}
+.unit{flex:none;padding-right:9px;font-size:13px;color:var(--muted)}
+.linkbtn{border:0;background:none;color:var(--pink);font-size:13px;padding:6px 0 0;line-height:1.5;text-align:left}
+.linkbtn:disabled{color:#9293a1}
+.settings{padding:18px;display:grid;gap:17px}
+.options .panelhead{border-bottom:1px solid var(--line)}
+select{width:100%;appearance:none;border:1px solid #454651;background:var(--inset);border-radius:8px;padding:9px 32px 9px 10px;line-height:1.4;font-size:15px;cursor:pointer}
+.selectwrap{position:relative}.selectwrap:after{content:"";position:absolute;right:13px;top:calc(50% - 4px);width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.settings .switchrow label{margin:0}
+.switch{appearance:none;flex:none;background:#3f404b;border-radius:20px;width:40px;height:23px;padding:3px;margin:0;cursor:pointer}
+.switch:before{content:"";display:block;background:#d0cfd6;border-radius:50%;height:17px;width:17px;transition:transform .14s}
+.switch:checked{background:var(--pink)}.switch:checked:before{background:#301b24;transform:translateX(17px)}
+.loopwait{margin-top:14px}
+.loopwait p{margin:5px 0 0}
+.loopwait .error{color:#ffadad}
+.key-settings{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+.key-fields{margin-top:12px}.key-fields p{margin:3px 0 0}
+.color-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.color-tools input{width:38px;height:36px;padding:2px;background:var(--inset);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.color-tools output,.key-fields output{font-variant-numeric:tabular-nums}
+.key-fields input[type=range]{width:100%;accent-color:var(--pink);margin:0}
+.settings fieldset,fieldset{margin:0;border:0;padding:0;min-width:0}
+.summary{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;font-size:14px}
+.summary span{color:var(--muted)}.summary strong{font-weight:550;font-variant-numeric:tabular-nums}
+.primary{width:100%;border:none;border-radius:9px;background:var(--pink);color:var(--darkpink);padding:12px;font-size:16px;min-height:46px}
+.primary:disabled{background:#41343c;color:#bdabb3}
+#progressBox{display:grid;gap:8px;margin-top:12px}
+progress{width:100%;height:6px;accent-color:var(--pink)}
+.notice{margin:0;font-size:14px;color:var(--muted);overflow-wrap:anywhere}.notice.error{color:#ffadad}
+.result{padding:13px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#262129;border-top:1px solid #493342}
+.result strong{display:block;font-size:14px}
+.save-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.result-size{font-size:13px;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
+.result-size b{color:var(--text);font-size:16px}.result-size small{display:block;font-size:12px}
+.result .action{background:#ffc0d1;border-color:#ffc0d1;color:var(--darkpink)}
+button:disabled,select:disabled,input:disabled{cursor:default}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}.screen{height:clamp(250px,52vw,365px)}.settings{gap:15px}.top-inner{height:54px}}
+@media(max-width:410px){.panelhead,.trim,.settings,.filebar{padding-inline:12px}.timefields{gap:9px}.top-inner,main{padding-inline:12px}.intro p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:none">
+<symbol id="logo" viewBox="0 0 24 24"><path d="M16 5H7a4 4 0 0 0-4 4v6m5 4h9a4 4 0 0 0 4-4V9"/><path d="m14 2 3 3-3 3M10 16l-3 3 3 3m1-14 5 4-5 3z"/></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+<symbol id="adjust" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h3m4 0h9"/><circle cx="14" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v2M3 8v11a1 1 0 0 0 1 1h14l3-10H6z"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4m-13 5v4h18v-4"/></symbol>
+<symbol id="strip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16m10-16v16M3 9h4M3 15h4m10-6h4m-4 6h4"/></symbol>
+<symbol id="pipette" viewBox="0 0 24 24"><path d="m13 7 4 4M4 20l1-5L16 4a2 2 0 0 1 3 3L8 18z"/></symbol>
+</svg>
+<header class="top"><div class="top-inner"><div class="brand"><span class="brandmark"><svg class="icon"><use href="#logo"/></svg></span>Loopcut</div><div class="lang" role="group" aria-label="Language"><button id="ja" lang="ja" aria-pressed="true">日本語</button><button id="en" lang="en" aria-pressed="false">EN</button></div></div></header>
+<main>
+<div class="intro"><h1>MP4 <span>to</span> GIF</h1><p data-t="intro"></p></div>
+<div class="workspace">
+<section class="panel" aria-labelledby="previewTitle">
+<div class="panelhead row"><div class="heading"><svg class="icon"><use href="#monitor"/></svg><h2 id="previewTitle" data-t="preview"></h2></div><div class="tabs" role="group" data-label="preview"><button id="srcTab" aria-pressed="true" data-t="source"></button><button id="keyTab" aria-pressed="false" data-t="keyPreview" hidden></button><button id="gifTab" aria-pressed="false" disabled>GIF</button></div></div>
+<div class="screen empty" id="screen">
+<div class="emptybox" id="empty"><span class="film" aria-hidden="true"><i></i></span><h3 data-t="drop"></h3><p data-t="local"></p><button class="btn" id="pick"><svg class="icon"><use href="#folder"/></svg><span data-t="pick"></span></button></div>
+<video id="video" controls playsinline muted hidden></video><img id="gif" alt="GIF" hidden>
+<div class="key-stage" id="keyStage" hidden><canvas id="keyCanvas" data-label="keyPreview"></canvas></div>
+</div>
+<p class="pick-hint" id="pickHint" role="status" data-t="pickHint" hidden></p>
+<input type="file" id="file" accept=".mp4,.m4v,video/mp4" hidden>
+<div class="filebar" id="filebar" hidden><div class="filemeta"><b id="filename"></b><div id="filemeta"></div></div><button class="btn" id="replace" data-t="replace"></button></div>
+<div class="result" id="result" hidden>
+<div><strong data-t="ready"></strong><span class="subtle" id="outputInfo"></span></div>
+<div class="save-tools">
+<div class="result-size"><span data-t="fileSize"></span> <b id="gifSize"></b><small id="gifBytes"></small></div>
+<a class="action" id="download" download><svg class="icon"><use href="#save"/></svg><span data-t="save"></span></a>
+</div></div>
+<fieldset class="trim" id="trim" disabled>
+<div class="row"><h3 data-t="range"></h3><span id="length" class="timevalue">—</span></div>
+<div class="rail"><div class="track"></div><div class="band" id="band"></div><input type="range" id="inRange" min="0" max="1" step=".001" value="0" data-label="from"><input type="range" id="outRange" min="0" max="1" step=".001" value="1" data-label="to"></div>
+<div class="timefields"><div class="field"><label for="from" data-t="from"></label><div class="timebox"><input id="from" type="number" min="0" step="any" value="0"><span class="unit">s</span></div><button class="linkbtn" id="markIn" data-t="setIn"></button></div>
+<div class="field"><label for="to" data-t="to"></label><div class="timebox"><input id="to" type="number" min="0" step="any" value="0"><span class="unit">s</span></div><button class="linkbtn" id="markOut" data-t="setOut"></button></div></div>
+<div style="margin-top:12px"><button class="btn" id="playClip" data-t="playClip"></button></div>
+</fieldset></section>
+<section class="panel options" aria-labelledby="optionsTitle"><div class="panelhead heading"><svg class="icon"><use href="#adjust"/></svg><h2 id="optionsTitle" data-t="settings"></h2></div>
+<div class="settings">
+<fieldset id="settingsFields"><label for="edge" data-t="edge"></label><div class="selectwrap"><select id="edge"><option value="original" data-t="originalSize">元サイズと同じ</option><option value="note-width" data-t="noteWidth">横幅620px（note用）</option><option value="240">240 px</option><option value="320">320 px</option><option value="480" selected>480 px</option><option value="640">640 px</option><option value="800">800 px</option><option value="960">960 px</option><option value="1280">1280 px</option></select></div>
+<div class="two" style="margin-block:16px"><div><label for="fps" data-t="fps"></label><div class="selectwrap"><select id="fps"><option>5</option><option>8</option><option>10</option><option selected>12</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div></div><div><label for="colors" data-t="colors"></label><div class="selectwrap"><select id="colors"><option>64</option><option>128</option><option selected>256</option></select></div></div></div>
+<div class="key-settings">
+<div class="switchrow"><label for="keyEnabled" data-t="keyEnabled"></label><input class="switch" type="checkbox" id="keyEnabled"></div>
+<div class="key-fields" id="keyFields" hidden>
+<label for="keyColor" data-t="keyColor"></label>
+<div class="color-tools"><input id="keyColor" type="color" value="#00ff00"><output for="keyColor" id="colorValue" class="subtle"></output><button class="btn" id="eyedropper" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#pipette"/></svg><span id="eyedropperLabel"></span></button></div>
+<div class="row"><label for="tolerance" data-t="tolerance"></label><output id="toleranceValue" for="tolerance" class="subtle"></output></div>
+<input id="tolerance" type="range" min="0" max="100" value="5" step="1" aria-describedby="toleranceHint"><p id="toleranceHint" class="subtle" data-t="toleranceHint"></p>
+</div></div>
+<div class="switchrow"><label for="loop" data-t="loop"></label><input class="switch" type="checkbox" id="loop" checked></div>
+<div class="loopwait" id="waitField">
+<label for="waitFrames" data-t="waitLabel"></label>
+<div class="timebox"><input type="number" id="waitFrames" min="0" step="1" value="0" required aria-describedby="waitHint"><span class="unit" data-t="waitUnit"></span></div>
+<p id="waitHint" class="subtle" aria-live="polite"></p>
+</div></fieldset>
+<div class="summary"><div class="row"><span data-t="size"></span><strong id="dimensions">—</strong></div><div class="row"><span data-t="frames"></span><strong id="frames">—</strong></div><div class="row" id="cycleRow"><span data-t="cycle"></span><strong id="cycleTime">—</strong></div></div>
+<div><button class="action primary" id="convert" disabled><svg class="icon"><use href="#strip"/></svg><span data-t="convert"></span></button><div id="progressBox" hidden><progress id="progress" value="0" max="100" data-label="progress"></progress><div class="row"><span id="counts" class="subtle"></span><button class="btn" id="cancel" data-t="cancel"></button></div></div></div>
+<p class="notice" id="message" role="status" aria-live="polite" hidden></p>
+</div></section>
+</div>
+<footer class="credits">
+<p>Loopcut v1.0.0 · © 2026 cityedge · <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer" data-t="appLicense">アプリ本体のMITライセンス</a></p>
+<p lang="en">Graphics Interchange Format © CompuServe Incorporated. GIF is a service mark of CompuServe Incorporated.</p>
+<details><summary data-t="licenseSources">ライセンスとソース</summary>
+<p>gifenc 1.0.3 © 2017 Matt DesLauriers · <a href="https://github.com/mattdesl/gifenc/blob/27db5b982dba701ca440b55ea36fad3999040973/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a> · <a href="https://github.com/mattdesl/gifenc/tree/27db5b982dba701ca440b55ea36fad3999040973/src" target="_blank" rel="noopener noreferrer" data-t="encoderSource">使用版のソース</a></p>
+<p><span data-t="quantLicense">PnnQuant.js 由来の減色処理のソースは MPL 2.0 で提供されます。</span> <a href="https://github.com/mattdesl/gifenc/blob/27db5b982dba701ca440b55ea36fad3999040973/src/pnnquant2.js" target="_blank" rel="noopener noreferrer" data-t="quantSource">該当ソース</a> · <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="noopener noreferrer">MPL 2.0</a></p>
+</details></footer></main>
+<script type="text/plain" id="workerSource">
+'use strict';
+/* gifenc 1.0.3 — https://github.com/mattdesl/gifenc
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+/* MIT notices for projects credited by gifenc; the MIT permission and warranty terms above apply.
+gif.js — Copyright (c) 2013-2018 Johan Nordberg
+gif-codec — Copyright (c) 2018 Giovanni Cappellotto
+*/
+const modules = Object.create(null);
+modules['rgb-packing'] = (() => {
+function uint32_to_rgba(color) {
+  var a = (color >> 24) & 0xff;
+  var b = (color >> 16) & 0xff;
+  var g = (color >> 8) & 0xff;
+  var r = color & 0xff;
+  return [r, g, b, a];
+}
+
+function rgba_to_uint32(r, g, b, a) {
+  return (a << 24) | (b << 16) | (g << 8) | r;
+}
+
+function rgb888_to_rgb565(r, g, b) {
+  return ((r << 8) & 0xf800) | ((g << 2) & 0x03e0) | (b >> 3);
+}
+
+function rgba8888_to_rgba4444(r, g, b, a) {
+  return (r >> 4) | (g & 0xf0) | ((b & 0xf0) << 4) | ((a & 0xf0) << 8);
+}
+
+function rgb888_to_rgb444(r, g, b) {
+  return ((r >> 4) << 8) | (g & 0xf0) | (b >> 4);
+}
+
+// Alternative 565 ?
+// return ((r & 0xf8) << 8) + ((g & 0xfc) << 3) + (b >> 3);
+
+// Alternative 4444 ?
+// ((a & 0xf0) << 8) | ((r & 0xf0) << 4) | (g & 0xf0) | (b >> 4);
+
+return {uint32_to_rgba, rgba_to_uint32, rgb888_to_rgb565, rgba8888_to_rgba4444, rgb888_to_rgb444};
+})();
+modules['color'] = (() => {
+function rgb2y(r, g, b) {
+  return r * 0.29889531 + g * 0.58662247 + b * 0.11448223;
+}
+function rgb2i(r, g, b) {
+  return r * 0.59597799 - g * 0.2741761 - b * 0.32180189;
+}
+function rgb2q(r, g, b) {
+  return r * 0.21147017 - g * 0.52261711 + b * 0.31114694;
+}
+
+function colorDifferenceYIQSquared(yiqA, yiqB) {
+  const y = yiqA[0] - yiqB[0];
+  const i = yiqA[1] - yiqB[1];
+  const q = yiqA[2] - yiqB[2];
+  const a = alpha(yiqA) - alpha(yiqB);
+  return y * y * 0.5053 + i * i * 0.299 + q * q * 0.1957 + a * a;
+}
+
+function alpha(array) {
+  return array[3] != null ? array[3] : 0xff;
+}
+
+function colorDifferenceYIQ(yiqA, yiqB) {
+  return Math.sqrt(colorDifferenceYIQSquared(yiqA, yiqB));
+}
+
+function colorDifferenceRGBToYIQSquared(rgb1, rgb2) {
+  const [r1, g1, b1] = rgb1;
+  const [r2, g2, b2] = rgb2;
+  const y = rgb2y(r1, g1, b1) - rgb2y(r2, g2, b2),
+    i = rgb2i(r1, g1, b1) - rgb2i(r2, g2, b2),
+    q = rgb2q(r1, g1, b1) - rgb2q(r2, g2, b2);
+  const a = alpha(rgb1) - alpha(rgb2);
+  return y * y * 0.5053 + i * i * 0.299 + q * q * 0.1957 + a * a;
+}
+
+function colorDifferenceRGBToYIQ(rgb1, rgb2) {
+  return Math.sqrt(colorDifferenceRGBToYIQSquared(rgb1, rgb2));
+}
+
+function euclideanDistanceSquared(a, b) {
+  var sum = 0;
+  var n;
+  for (n = 0; n < a.length; n++) {
+    const dx = a[n] - b[n];
+    sum += dx * dx;
+  }
+  return sum;
+}
+
+function euclideanDistance(a, b) {
+  return Math.sqrt(euclideanDistanceSquared(a, b));
+}
+
+return {colorDifferenceYIQSquared, colorDifferenceYIQ, colorDifferenceRGBToYIQSquared, colorDifferenceRGBToYIQ, euclideanDistanceSquared, euclideanDistance};
+})();
+modules['stream'] = (() => {
+const defaultValue = function createStream(initialCapacity = 256) {
+  let cursor = 0;
+  let contents = new Uint8Array(initialCapacity);
+
+  return {
+    get buffer() {
+      return contents.buffer;
+    },
+    reset() {
+      cursor = 0;
+    },
+    bytesView() {
+      return contents.subarray(0, cursor);
+    },
+    bytes() {
+      return contents.slice(0, cursor);
+    },
+    writeByte(byte) {
+      expand(cursor + 1);
+      contents[cursor] = byte;
+      cursor++;
+    },
+    writeBytes(data, offset = 0, byteLength = data.length) {
+      expand(cursor + byteLength);
+      for (let i = 0; i < byteLength; i++) {
+        contents[cursor++] = data[i + offset];
+      }
+    },
+    writeBytesView(data, offset = 0, byteLength = data.byteLength) {
+      expand(cursor + byteLength);
+      contents.set(data.subarray(offset, offset + byteLength), cursor);
+      cursor += byteLength;
+    },
+  };
+
+  function expand(newCapacity) {
+    var prevCapacity = contents.length;
+    if (prevCapacity >= newCapacity) return; // No need to expand, the storage was already large enough.
+    // Don't expand strictly to the given requested limit if it's only a very small increase, but instead geometrically grow capacity.
+    // For small filesizes (<1MB), perform size*2 geometric increase, but for large sizes, do a much more conservative size*1.125 increase to
+    // avoid overshooting the allocation cap by a very large margin.
+    var CAPACITY_DOUBLING_MAX = 1024 * 1024;
+    newCapacity = Math.max(
+      newCapacity,
+      (prevCapacity * (prevCapacity < CAPACITY_DOUBLING_MAX ? 2.0 : 1.125)) >>>
+        0,
+    );
+    if (prevCapacity != 0) newCapacity = Math.max(newCapacity, 256); // At minimum allocate 256b for each file when expanding.
+    const oldContents = contents;
+    contents = new Uint8Array(newCapacity); // Allocate new storage.
+    if (cursor > 0) contents.set(oldContents.subarray(0, cursor), 0);
+  }
+}
+
+return {default: defaultValue};
+})();
+modules['constants'] = (() => {
+const defaultValue = {
+  signature: "GIF",
+  version: "89a",
+  trailer: 0x3b,
+  extensionIntroducer: 0x21,
+  applicationExtensionLabel: 0xff,
+  graphicControlExtensionLabel: 0xf9,
+  imageSeparator: 0x2c,
+  // Header
+  signatureSize: 3,
+  versionSize: 3,
+  globalColorTableFlagMask: 0b10000000,
+  colorResolutionMask: 0b01110000,
+  sortFlagMask: 0b00001000,
+  globalColorTableSizeMask: 0b00000111,
+  // Application extension
+  applicationIdentifierSize: 8,
+  applicationAuthCodeSize: 3,
+  // Graphic control extension
+  disposalMethodMask: 0b00011100,
+  userInputFlagMask: 0b00000010,
+  transparentColorFlagMask: 0b00000001,
+  // Image descriptor
+  localColorTableFlagMask: 0b10000000,
+  interlaceFlagMask: 0b01000000,
+  idSortFlagMask: 0b00100000,
+  localColorTableSizeMask: 0b00000111,
+};
+
+return {default: defaultValue};
+})();
+modules['lzwEncode'] = (() => {
+/*
+  LZWEncoder.js
+  Authors
+  Kevin Weiner (original Java version - kweiner@fmsware.com)
+  Thibault Imbert (AS3 version - bytearray.org)
+  Johan Nordberg (JS version - code@johan-nordberg.com)
+  Acknowledgements
+  GIFCOMPR.C - GIF Image compression routines
+  Lempel-Ziv compression based on 'compress'. GIF modifications by
+  David Rowley (mgardi@watdcsu.waterloo.edu)
+  GIF Image compression - modified 'compress'
+  Based on: compress.c - File compression ala IEEE Computer, June 1984.
+  By Authors: Spencer W. Thomas (decvax!harpo!utah-cs!utah-gr!thomas)
+  Jim McKie (decvax!mcvax!jim)
+  Steve Davies (decvax!vax135!petsd!peora!srd)
+  Ken Turkowski (decvax!decwrl!turtlevax!ken)
+  James A. Woods (decvax!ihnp4!ames!jaw)
+  Joe Orost (decvax!vax135!petsd!joe)
+  Matt DesLauriers (@mattdesl - V8/JS optimizations)
+  Mathieu Henri (@p01 - JS optimization)
+*/
+
+const createStream = modules['stream'].default;
+
+const EOF = -1;
+const BITS = 12;
+const DEFAULT_HSIZE = 5003; // 80% occupancy
+const MASKS = [
+  0x0000, 0x0001, 0x0003, 0x0007, 0x000f, 0x001f, 0x003f, 0x007f, 0x00ff,
+  0x01ff, 0x03ff, 0x07ff, 0x0fff, 0x1fff, 0x3fff, 0x7fff, 0xffff,
+];
+
+function lzwEncode(
+  width,
+  height,
+  pixels,
+  colorDepth,
+  outStream = createStream(512),
+  accum = new Uint8Array(256),
+  htab = new Int32Array(DEFAULT_HSIZE),
+  codetab = new Int32Array(DEFAULT_HSIZE),
+) {
+  const hsize = htab.length;
+  const initCodeSize = Math.max(2, colorDepth);
+
+  accum.fill(0);
+  codetab.fill(0);
+  htab.fill(-1);
+
+  let cur_accum = 0;
+  let cur_bits = 0;
+
+  // Algorithm: use open addressing double hashing (no chaining) on the
+  // prefix code / next character combination. We do a variant of Knuth's
+  // algorithm D (vol. 3, sec. 6.4) along with G. Knott's relatively-prime
+  // secondary probe. Here, the modular division first probe is gives way
+  // to a faster exclusive-or manipulation. Also do block compression with
+  // an adaptive reset, whereby the code table is cleared when the compression
+  // ratio decreases, but after the table fills. The variable-length output
+  // codes are re-sized at this point, and a special CLEAR code is generated
+  // for the decompressor. Late addition: construct the table according to
+  // file size for noticeable speed improvement on small files. Please direct
+  // questions about this implementation to ames!jaw.
+
+  // compress and write the pixel data
+  const init_bits = initCodeSize + 1;
+
+  // Set up the globals: g_init_bits - initial number of bits
+  const g_init_bits = init_bits;
+
+  // Set up the necessary values
+
+  // block compression parameters -- after all codes are used up,
+  // and compression rate changes, start over.
+  let clear_flg = false;
+  let n_bits = g_init_bits;
+  let maxcode = (1 << n_bits) - 1;
+
+  const ClearCode = 1 << (init_bits - 1);
+  const EOFCode = ClearCode + 1;
+  let free_ent = ClearCode + 2;
+  let a_count = 0; // clear packet
+
+  let ent = pixels[0];
+
+  let hshift = 0;
+  for (let fcode = hsize; fcode < 65536; fcode *= 2) {
+    ++hshift;
+  }
+  hshift = 8 - hshift; // set hash code range bound
+
+  outStream.writeByte(initCodeSize); // write "initial code size" byte
+
+  output(ClearCode);
+
+  const length = pixels.length;
+  for (let idx = 1; idx < length; idx++) {
+    next_block: {
+      const c = pixels[idx];
+      const fcode = (c << BITS) + ent;
+      let i = (c << hshift) ^ ent; // xor hashing
+      if (htab[i] === fcode) {
+        ent = codetab[i];
+        break next_block;
+      }
+
+      const disp = i === 0 ? 1 : hsize - i; // secondary hash (after G. Knott)
+      while (htab[i] >= 0) {
+        // non-empty slot
+        i -= disp;
+        if (i < 0) i += hsize;
+        if (htab[i] === fcode) {
+          ent = codetab[i];
+          break next_block;
+        }
+      }
+      output(ent);
+      ent = c;
+      if (free_ent < 1 << BITS) {
+        codetab[i] = free_ent++; // code -> hashtable
+        htab[i] = fcode;
+      } else {
+        // Clear out the hash table
+        // table clear for block compress
+        htab.fill(-1);
+        free_ent = ClearCode + 2;
+        clear_flg = true;
+        output(ClearCode);
+      }
+    }
+  }
+
+  // Put out the final code.
+  output(ent);
+  output(EOFCode);
+
+  outStream.writeByte(0); // write block terminator
+  return outStream.bytesView();
+
+  function output(code) {
+    cur_accum &= MASKS[cur_bits];
+
+    if (cur_bits > 0) cur_accum |= code << cur_bits;
+    else cur_accum = code;
+
+    cur_bits += n_bits;
+
+    while (cur_bits >= 8) {
+      // Add a character to the end of the current packet, and if it is 254
+      // characters, flush the packet to disk.
+      accum[a_count++] = cur_accum & 0xff;
+      if (a_count >= 254) {
+        outStream.writeByte(a_count);
+        outStream.writeBytesView(accum, 0, a_count);
+        a_count = 0;
+      }
+      cur_accum >>= 8;
+      cur_bits -= 8;
+    }
+
+    // If the next entry is going to be too big for the code size,
+    // then increase it, if possible.
+    if (free_ent > maxcode || clear_flg) {
+      if (clear_flg) {
+        n_bits = g_init_bits;
+        maxcode = (1 << n_bits) - 1;
+        clear_flg = false;
+      } else {
+        ++n_bits;
+        maxcode = n_bits === BITS ? 1 << n_bits : (1 << n_bits) - 1;
+      }
+    }
+
+    if (code == EOFCode) {
+      // At EOF, write the rest of the buffer.
+      while (cur_bits > 0) {
+        // Add a character to the end of the current packet, and if it is 254
+        // characters, flush the packet to disk.
+        accum[a_count++] = cur_accum & 0xff;
+        if (a_count >= 254) {
+          outStream.writeByte(a_count);
+          outStream.writeBytesView(accum, 0, a_count);
+          a_count = 0;
+        }
+        cur_accum >>= 8;
+        cur_bits -= 8;
+      }
+      // Flush the packet to disk, and reset the accumulator
+      if (a_count > 0) {
+        outStream.writeByte(a_count);
+        outStream.writeBytesView(accum, 0, a_count);
+        a_count = 0;
+      }
+    }
+  }
+}
+
+const defaultValue = lzwEncode;
+
+return {default: defaultValue};
+})();
+/* PnnQuant.js-derived quantizer: MPL-2.0. See the footer for the corresponding source and license. */
+modules['pnnquant2'] = (() => {
+// Modified from:
+// https://github.com/mcychan/PnnQuant.js/blob/master/src/pnnquant.js
+
+/* Fast pairwise nearest neighbor based algorithm for multilevel thresholding
+Copyright (C) 2004-2019 Mark Tyler and Dmitry Groshev
+Copyright (c) 2018-2021 Miller Cy Chan
+* error measure; time used is proportional to number of bins squared - WJ */
+
+const {
+  rgb888_to_rgb565,
+  rgb888_to_rgb444,
+  rgba8888_to_rgba4444,
+} = modules['rgb-packing'];
+
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value;
+}
+
+function sqr(value) {
+  return value * value;
+}
+
+function find_nn(bins, idx, hasAlpha) {
+  var nn = 0;
+  var err = 1e100;
+
+  const bin1 = bins[idx];
+  const n1 = bin1.cnt;
+  const wa = bin1.ac;
+  const wr = bin1.rc;
+  const wg = bin1.gc;
+  const wb = bin1.bc;
+  for (var i = bin1.fw; i != 0; i = bins[i].fw) {
+    const bin = bins[i];
+    const n2 = bin.cnt;
+    const nerr2 = (n1 * n2) / (n1 + n2);
+    if (nerr2 >= err) continue;
+
+    var nerr = 0;
+    if (hasAlpha) {
+      nerr += nerr2 * sqr(bin.ac - wa);
+      if (nerr >= err) continue;
+    }
+
+    nerr += nerr2 * sqr(bin.rc - wr);
+    if (nerr >= err) continue;
+
+    nerr += nerr2 * sqr(bin.gc - wg);
+    if (nerr >= err) continue;
+
+    nerr += nerr2 * sqr(bin.bc - wb);
+    if (nerr >= err) continue;
+    err = nerr;
+    nn = i;
+  }
+  bin1.err = err;
+  bin1.nn = nn;
+}
+
+function create_bin() {
+  return {
+    ac: 0,
+    rc: 0,
+    gc: 0,
+    bc: 0,
+    cnt: 0,
+    nn: 0,
+    fw: 0,
+    bk: 0,
+    tm: 0,
+    mtm: 0,
+    err: 0,
+  };
+}
+
+function bin_add_rgb(bin, r, g, b) {
+  bin.rc += r;
+  bin.gc += g;
+  bin.bc += b;
+  bin.cnt++;
+}
+
+function create_bin_list(data, format) {
+  const bincount = format === "rgb444" ? 4096 : 65536;
+  const bins = new Array(bincount);
+  const size = data.length;
+
+  /* Build histogram */
+  // Note: Instead of introducing branching/conditions
+  // within a very hot per-pixel iteration, we just duplicate the code
+  // for each new condition
+  if (format === "rgba4444") {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const a = (color >> 24) & 0xff;
+      const b = (color >> 16) & 0xff;
+      const g = (color >> 8) & 0xff;
+      const r = color & 0xff;
+
+      // reduce to rgb4444 16-bit uint
+      const index = rgba8888_to_rgba4444(r, g, b, a);
+      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.ac += a;
+      bin.cnt++;
+    }
+  } else if (format === "rgb444") {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const b = (color >> 16) & 0xff;
+      const g = (color >> 8) & 0xff;
+      const r = color & 0xff;
+
+      // reduce to rgb444 12-bit uint
+      const index = rgb888_to_rgb444(r, g, b);
+      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.cnt++;
+    }
+  } else {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const b = (color >> 16) & 0xff;
+      const g = (color >> 8) & 0xff;
+      const r = color & 0xff;
+
+      // reduce to rgb565 16-bit uint
+      const index = rgb888_to_rgb565(r, g, b);
+      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.cnt++;
+    }
+  }
+  return bins;
+}
+
+const defaultValue = function quantize(rgba, maxColors, opts = {}) {
+  const {
+    format = "rgb565",
+    clearAlpha = true,
+    clearAlphaColor = 0x00,
+    clearAlphaThreshold = 0,
+    oneBitAlpha = false,
+  } = opts;
+
+  if (!rgba || !rgba.buffer) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+
+  const data = new Uint32Array(rgba.buffer);
+
+  let useSqrt = opts.useSqrt !== false;
+
+  // format can be:
+  // rgb565 (default)
+  // rgb444
+  // rgba4444
+
+  const hasAlpha = format === "rgba4444";
+  const bins = create_bin_list(data, format);
+  const bincount = bins.length;
+  const bincountMinusOne = bincount - 1;
+  const heap = new Uint32Array(bincount + 1);
+
+  /* Cluster nonempty bins at one end of array */
+  var maxbins = 0;
+  for (var i = 0; i < bincount; ++i) {
+    const bin = bins[i];
+    if (bin != null) {
+      var d = 1.0 / bin.cnt;
+      if (hasAlpha) bin.ac *= d;
+      bin.rc *= d;
+      bin.gc *= d;
+      bin.bc *= d;
+      bins[maxbins++] = bin;
+    }
+  }
+
+  if (sqr(maxColors) / maxbins < 0.022) {
+    useSqrt = false;
+  }
+
+  var i = 0;
+  for (; i < maxbins - 1; ++i) {
+    bins[i].fw = i + 1;
+    bins[i + 1].bk = i;
+    if (useSqrt) bins[i].cnt = Math.sqrt(bins[i].cnt);
+  }
+  if (useSqrt) bins[i].cnt = Math.sqrt(bins[i].cnt);
+
+  var h, l, l2;
+  /* Initialize nearest neighbors and build heap of them */
+  for (i = 0; i < maxbins; ++i) {
+    find_nn(bins, i, false);
+    /* Push slot on heap */
+    var err = bins[i].err;
+    for (l = ++heap[0]; l > 1; l = l2) {
+      l2 = l >> 1;
+      if (bins[(h = heap[l2])].err <= err) break;
+      heap[l] = h;
+    }
+    heap[l] = i;
+  }
+
+  /* Merge bins which increase error the least */
+  var extbins = maxbins - maxColors;
+  for (i = 0; i < extbins; ) {
+    var tb;
+    /* Use heap to find which bins to merge */
+    for (;;) {
+      var b1 = heap[1];
+      tb = bins[b1]; /* One with least error */
+      /* Is stored error up to date? */
+      if (tb.tm >= tb.mtm && bins[tb.nn].mtm <= tb.tm) break;
+      if (tb.mtm == bincountMinusOne)
+        /* Deleted node */ b1 = heap[1] = heap[heap[0]--];
+      /* Too old error value */ else {
+        find_nn(bins, b1, false);
+        tb.tm = i;
+      }
+      /* Push slot down */
+      var err = bins[b1].err;
+      for (l = 1; (l2 = l + l) <= heap[0]; l = l2) {
+        if (l2 < heap[0] && bins[heap[l2]].err > bins[heap[l2 + 1]].err) l2++;
+        if (err <= bins[(h = heap[l2])].err) break;
+        heap[l] = h;
+      }
+      heap[l] = b1;
+    }
+
+    /* Do a merge */
+    var nb = bins[tb.nn];
+    var n1 = tb.cnt;
+    var n2 = nb.cnt;
+    var d = 1.0 / (n1 + n2);
+    if (hasAlpha) tb.ac = d * (n1 * tb.ac + n2 * nb.ac);
+    tb.rc = d * (n1 * tb.rc + n2 * nb.rc);
+    tb.gc = d * (n1 * tb.gc + n2 * nb.gc);
+    tb.bc = d * (n1 * tb.bc + n2 * nb.bc);
+    tb.cnt += nb.cnt;
+    tb.mtm = ++i;
+
+    /* Unchain deleted bin */
+    bins[nb.bk].fw = nb.fw;
+    bins[nb.fw].bk = nb.bk;
+    nb.mtm = bincountMinusOne;
+  }
+
+  // let palette = new Uint32Array(maxColors);
+  let palette = [];
+
+  /* Fill palette */
+  var k = 0;
+  for (i = 0; ; ++k) {
+    let r = clamp(Math.round(bins[i].rc), 0, 0xff);
+    let g = clamp(Math.round(bins[i].gc), 0, 0xff);
+    let b = clamp(Math.round(bins[i].bc), 0, 0xff);
+
+    let a = 0xff;
+    if (hasAlpha) {
+      a = clamp(Math.round(bins[i].ac), 0, 0xff);
+      if (oneBitAlpha) {
+        const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
+        a = a <= threshold ? 0x00 : 0xff;
+      }
+      if (clearAlpha && a <= clearAlphaThreshold) {
+        r = g = b = clearAlphaColor;
+        a = 0x00;
+      }
+    }
+
+    const color = hasAlpha ? [r, g, b, a] : [r, g, b];
+    const exists = existsInPalette(palette, color);
+    if (!exists) palette.push(color);
+    if ((i = bins[i].fw) == 0) break;
+  }
+
+  return palette;
+}
+
+function existsInPalette(palette, color) {
+  for (let i = 0; i < palette.length; i++) {
+    const p = palette[i];
+    let matchesRGB =
+      p[0] === color[0] && p[1] === color[1] && p[2] === color[2];
+    let matchesAlpha =
+      p.length >= 4 && color.length >= 4 ? p[3] === color[3] : true;
+    if (matchesRGB && matchesAlpha) return true;
+  }
+  return false;
+}
+
+// TODO: Further 'clean' palette by merging nearly-identical colors?
+
+return {default: defaultValue};
+})();
+modules['palettize'] = (() => {
+const {
+  rgb888_to_rgb444,
+  rgb888_to_rgb565,
+  rgba8888_to_rgba4444,
+} = modules['rgb-packing'];
+
+const { euclideanDistanceSquared } = modules['color'];
+
+function roundStep(byte, step) {
+  return step > 1 ? Math.round(byte / step) * step : byte;
+}
+
+function prequantize(
+  rgba,
+  { roundRGB = 5, roundAlpha = 10, oneBitAlpha = null } = {},
+) {
+  const data = new Uint32Array(rgba.buffer);
+  for (let i = 0; i < data.length; i++) {
+    const color = data[i];
+    let a = (color >> 24) & 0xff;
+    let b = (color >> 16) & 0xff;
+    let g = (color >> 8) & 0xff;
+    let r = color & 0xff;
+
+    a = roundStep(a, roundAlpha);
+    if (oneBitAlpha) {
+      const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
+      a = a <= threshold ? 0x00 : 0xff;
+    }
+    r = roundStep(r, roundRGB);
+    g = roundStep(g, roundRGB);
+    b = roundStep(b, roundRGB);
+
+    data[i] = (a << 24) | (b << 16) | (g << 8) | (r << 0);
+  }
+}
+
+function applyPalette(rgba, palette, format = "rgb565") {
+  if (!rgba || !rgba.buffer) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (palette.length > 256) {
+    throw new Error("applyPalette() only works with 256 colors or less");
+  }
+
+  const data = new Uint32Array(rgba.buffer);
+  const length = data.length;
+  const bincount = format === "rgb444" ? 4096 : 65536;
+  const index = new Uint8Array(length);
+  const cache = new Array(bincount);
+  const hasAlpha = format === "rgba4444";
+
+  // Some duplicate code below due to very hot code path
+  // Introducing branching/conditions shows some significant impact
+  if (format === "rgba4444") {
+    for (let i = 0; i < length; i++) {
+      const color = data[i];
+      const a = (color >> 24) & 0xff;
+      const b = (color >> 16) & 0xff;
+      const g = (color >> 8) & 0xff;
+      const r = color & 0xff;
+      const key = rgba8888_to_rgba4444(r, g, b, a);
+      const idx =
+        key in cache
+          ? cache[key]
+          : (cache[key] = nearestColorIndexRGBA(r, g, b, a, palette));
+      index[i] = idx;
+    }
+  } else {
+    const rgb888_to_key =
+      format === "rgb444" ? rgb888_to_rgb444 : rgb888_to_rgb565;
+    for (let i = 0; i < length; i++) {
+      const color = data[i];
+      const b = (color >> 16) & 0xff;
+      const g = (color >> 8) & 0xff;
+      const r = color & 0xff;
+      const key = rgb888_to_key(r, g, b);
+      const idx =
+        key in cache
+          ? cache[key]
+          : (cache[key] = nearestColorIndexRGB(r, g, b, palette));
+      index[i] = idx;
+    }
+  }
+
+  return index;
+}
+
+function nearestColorIndexRGBA(r, g, b, a, palette) {
+  let k = 0;
+  let mindist = 1e100;
+  for (let i = 0; i < palette.length; i++) {
+    const px2 = palette[i];
+    const a2 = px2[3];
+    let curdist = sqr(a2 - a);
+    if (curdist > mindist) continue;
+    const r2 = px2[0];
+    curdist += sqr(r2 - r);
+    if (curdist > mindist) continue;
+    const g2 = px2[1];
+    curdist += sqr(g2 - g);
+    if (curdist > mindist) continue;
+    const b2 = px2[2];
+    curdist += sqr(b2 - b);
+    if (curdist > mindist) continue;
+    mindist = curdist;
+    k = i;
+  }
+  return k;
+}
+
+function nearestColorIndexRGB(r, g, b, palette) {
+  let k = 0;
+  let mindist = 1e100;
+  for (let i = 0; i < palette.length; i++) {
+    const px2 = palette[i];
+    const r2 = px2[0];
+    let curdist = sqr(r2 - r);
+    if (curdist > mindist) continue;
+    const g2 = px2[1];
+    curdist += sqr(g2 - g);
+    if (curdist > mindist) continue;
+    const b2 = px2[2];
+    curdist += sqr(b2 - b);
+    if (curdist > mindist) continue;
+    mindist = curdist;
+    k = i;
+  }
+  return k;
+}
+
+function snapColorsToPalette(palette, knownColors, threshold = 5) {
+  if (!palette.length || !knownColors.length) return;
+
+  const paletteRGB = palette.map((p) => p.slice(0, 3));
+  const thresholdSq = threshold * threshold;
+  const dim = palette[0].length;
+  for (let i = 0; i < knownColors.length; i++) {
+    let color = knownColors[i];
+    if (color.length < dim) {
+      // palette is RGBA, known is RGB
+      color = [color[0], color[1], color[2], 0xff];
+    } else if (color.length > dim) {
+      // palette is RGB, known is RGBA
+      color = color.slice(0, 3);
+    } else {
+      // make sure we always copy known colors
+      color = color.slice();
+    }
+    const r = nearestColorIndexWithDistance(
+      paletteRGB,
+      color.slice(0, 3),
+      euclideanDistanceSquared,
+    );
+    const idx = r[0];
+    const distanceSq = r[1];
+    if (distanceSq > 0 && distanceSq <= thresholdSq) {
+      palette[idx] = color;
+    }
+  }
+}
+
+function sqr(a) {
+  return a * a;
+}
+
+function nearestColorIndex(
+  colors,
+  pixel,
+  distanceFn = euclideanDistanceSquared,
+) {
+  let minDist = Infinity;
+  let minDistIndex = -1;
+  for (let j = 0; j < colors.length; j++) {
+    const paletteColor = colors[j];
+    const dist = distanceFn(pixel, paletteColor);
+    if (dist < minDist) {
+      minDist = dist;
+      minDistIndex = j;
+    }
+  }
+  return minDistIndex;
+}
+
+function nearestColorIndexWithDistance(
+  colors,
+  pixel,
+  distanceFn = euclideanDistanceSquared,
+) {
+  let minDist = Infinity;
+  let minDistIndex = -1;
+  for (let j = 0; j < colors.length; j++) {
+    const paletteColor = colors[j];
+    const dist = distanceFn(pixel, paletteColor);
+    if (dist < minDist) {
+      minDist = dist;
+      minDistIndex = j;
+    }
+  }
+  return [minDistIndex, minDist];
+}
+
+function nearestColor(
+  colors,
+  pixel,
+  distanceFn = euclideanDistanceSquared,
+) {
+  return colors[nearestColorIndex(colors, pixel, distanceFn)];
+}
+
+return {prequantize, applyPalette, snapColorsToPalette, nearestColorIndex, nearestColorIndexWithDistance, nearestColor};
+})();
+modules['index'] = (() => {
+const constants = modules['constants'].default;
+const lzwEncode = modules['lzwEncode'].default;
+const createStream = modules['stream'].default;
+const quantize = modules['pnnquant2'].default;
+
+const {
+  prequantize,
+  applyPalette,
+  nearestColorIndex,
+  nearestColor,
+  nearestColorIndexWithDistance,
+  snapColorsToPalette,
+} = modules['palettize'];
+
+function GIFEncoder(opt = {}) {
+  const { initialCapacity = 4096, auto = true } = opt;
+
+  // Stream all encoded data into this buffer
+  const stream = createStream(initialCapacity);
+
+  // Shared array data across all frames
+  const HSIZE = 5003; // 80% occupancy
+  const accum = new Uint8Array(256);
+  const htab = new Int32Array(HSIZE);
+  const codetab = new Int32Array(HSIZE);
+
+  let hasInit = false;
+
+  return {
+    reset() {
+      stream.reset();
+      hasInit = false;
+    },
+    finish() {
+      stream.writeByte(constants.trailer);
+    },
+    bytes() {
+      return stream.bytes();
+    },
+    bytesView() {
+      return stream.bytesView();
+    },
+    get buffer() {
+      return stream.buffer;
+    },
+    get stream() {
+      return stream;
+    },
+    writeHeader,
+    writeFrame(index, width, height, opts = {}) {
+      const {
+        transparent = false,
+        transparentIndex = 0x00,
+        delay = 0,
+        palette = null,
+        repeat = 0, // -1=once, 0=forever, >0=count
+        colorDepth = 8,
+        dispose = -1,
+      } = opts;
+
+      let first = false;
+      if (auto) {
+        // In 'auto' mode, the first time we write a frame
+        // we will write LSD/GCT/EXT
+        if (!hasInit) {
+          // have not yet init, we can consider this our first frame
+          first = true;
+          // in 'auto' mode, we also encode a header on first frame
+          // this is different than manual mode where you must encode
+          // header yoursef (or perhaps not write header altogether)
+          writeHeader();
+          hasInit = true;
+        }
+      } else {
+        // in manual mode, the first frame is determined by the options only
+        first = Boolean(opts.first);
+      }
+
+      width = Math.max(0, Math.floor(width));
+      height = Math.max(0, Math.floor(height));
+
+      // Write pre-frame details such as repeat count and global palette
+      if (first) {
+        if (!palette) {
+          throw new Error("First frame must include a { palette } option");
+        }
+        encodeLogicalScreenDescriptor(
+          stream,
+          width,
+          height,
+          palette,
+          colorDepth,
+        );
+        encodeColorTable(stream, palette);
+        if (repeat >= 0) {
+          encodeNetscapeExt(stream, repeat);
+        }
+      }
+
+      const delayTime = Math.round(delay / 10);
+      encodeGraphicControlExt(
+        stream,
+        dispose,
+        delayTime,
+        transparent,
+        transparentIndex,
+      );
+
+      const useLocalColorTable = Boolean(palette) && !first;
+      encodeImageDescriptor(
+        stream,
+        width,
+        height,
+        useLocalColorTable ? palette : null,
+      );
+      if (useLocalColorTable) encodeColorTable(stream, palette);
+      encodePixels(
+        stream,
+        index,
+        width,
+        height,
+        colorDepth,
+        accum,
+        htab,
+        codetab,
+      );
+    },
+  };
+
+  function writeHeader() {
+    writeUTFBytes(stream, "GIF89a");
+  }
+}
+
+function encodeGraphicControlExt(
+  stream,
+  dispose,
+  delay,
+  transparent,
+  transparentIndex,
+) {
+  stream.writeByte(0x21); // extension introducer
+  stream.writeByte(0xf9); // GCE label
+  stream.writeByte(4); // data block size
+
+  if (transparentIndex < 0) {
+    transparentIndex = 0x00;
+    transparent = false;
+  }
+
+  var transp, disp;
+  if (!transparent) {
+    transp = 0;
+    disp = 0; // dispose = no action
+  } else {
+    transp = 1;
+    disp = 2; // force clear if using transparent color
+  }
+
+  if (dispose >= 0) {
+    disp = dispose & 7; // user override
+  }
+
+  disp <<= 2;
+
+  const userInput = 0;
+
+  // packed fields
+  stream.writeByte(
+    0 | // 1:3 reserved
+      disp | // 4:6 disposal
+      userInput | // 7 user input - 0 = none
+      transp, // 8 transparency flag
+  );
+
+  writeUInt16(stream, delay); // delay x 1/100 sec
+  stream.writeByte(transparentIndex || 0x00); // transparent color index
+  stream.writeByte(0); // block terminator
+}
+
+function encodeLogicalScreenDescriptor(
+  stream,
+  width,
+  height,
+  palette,
+  colorDepth = 8,
+) {
+  const globalColorTableFlag = 1;
+  const sortFlag = 0;
+  const globalColorTableSize = colorTableSize(palette.length) - 1;
+  const fields =
+    (globalColorTableFlag << 7) |
+    ((colorDepth - 1) << 4) |
+    (sortFlag << 3) |
+    globalColorTableSize;
+  const backgroundColorIndex = 0;
+  const pixelAspectRatio = 0;
+  writeUInt16(stream, width);
+  writeUInt16(stream, height);
+  stream.writeBytes([fields, backgroundColorIndex, pixelAspectRatio]);
+}
+
+function encodeNetscapeExt(stream, repeat) {
+  stream.writeByte(0x21); // extension introducer
+  stream.writeByte(0xff); // app extension label
+  stream.writeByte(11); // block size
+  writeUTFBytes(stream, "NETSCAPE2.0"); // app id + auth code
+  stream.writeByte(3); // sub-block size
+  stream.writeByte(1); // loop sub-block id
+  writeUInt16(stream, repeat); // loop count (extra iterations, 0=repeat forever)
+  stream.writeByte(0); // block terminator
+}
+
+function encodeColorTable(stream, palette) {
+  const colorTableLength = 1 << colorTableSize(palette.length);
+  for (let i = 0; i < colorTableLength; i++) {
+    let color = [0, 0, 0];
+    if (i < palette.length) {
+      color = palette[i];
+    }
+    stream.writeByte(color[0]);
+    stream.writeByte(color[1]);
+    stream.writeByte(color[2]);
+  }
+}
+
+function encodeImageDescriptor(stream, width, height, localPalette) {
+  stream.writeByte(0x2c); // image separator
+
+  writeUInt16(stream, 0); // x position
+  writeUInt16(stream, 0); // y position
+  writeUInt16(stream, width); // image size
+  writeUInt16(stream, height);
+
+  if (localPalette) {
+    const interlace = 0;
+    const sorted = 0;
+    const palSize = colorTableSize(localPalette.length) - 1;
+    // local palette
+    stream.writeByte(
+      0x80 | // 1 local color table 1=yes
+        interlace | // 2 interlace - 0=no
+        sorted | // 3 sorted - 0=no
+        0 | // 4-5 reserved
+        palSize, // 6-8 size of color table
+    );
+  } else {
+    // global palette
+    stream.writeByte(0);
+  }
+}
+
+function encodePixels(
+  stream,
+  index,
+  width,
+  height,
+  colorDepth = 8,
+  accum,
+  htab,
+  codetab,
+) {
+  lzwEncode(width, height, index, colorDepth, stream, accum, htab, codetab);
+}
+
+// Utilities
+
+function writeUInt16(stream, short) {
+  stream.writeByte(short & 0xff);
+  stream.writeByte((short >> 8) & 0xff);
+}
+
+function writeUTFBytes(stream, text) {
+  for (var i = 0; i < text.length; i++) {
+    stream.writeByte(text.charCodeAt(i));
+  }
+}
+
+function colorTableSize(length) {
+  return Math.max(Math.ceil(Math.log2(length)), 1);
+}
+
+
+
+const defaultValue = GIFEncoder;
+
+return {GIFEncoder, quantize, prequantize, applyPalette, nearestColorIndex, nearestColor, nearestColorIndexWithDistance, snapColorsToPalette, default: defaultValue};
+})();
+// Match RGB before palette quantization so near colors can remain opaque at zero tolerance.
+function applyColorKey(pixels, key) {
+  const {r, g, b, tolerance} = key;
+  let opaque = pixels.length / 4;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (Math.abs(pixels[i] - r) <= tolerance &&
+        Math.abs(pixels[i + 1] - g) <= tolerance &&
+        Math.abs(pixels[i + 2] - b) <= tolerance) {
+      pixels[i + 3] = 0;
+      opaque--;
+    }
+  }
+  return opaque;
+}
+
+// Each reply contains one compressed frame. Only one raw frame is in flight.
+const {GIFEncoder, quantize, applyPalette} = modules['index'];
+function sampleForPalette(rgba) {
+  const pixels = new Uint32Array(rgba.buffer);
+  const limit = 8192;
+  if (pixels.length <= limit) return rgba;
+  // Deterministic stratified sampling avoids scanning a single repeated column.
+  const sampled = new Uint32Array(limit);
+  const stride = pixels.length / limit;
+  let seed = 1831565813;
+  for (let i = 0; i < limit; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    sampled[i] = pixels[Math.floor((i + seed / 4294967296) * stride)];
+  }
+  return new Uint8Array(sampled.buffer);
+}
+function indexFrame(pixels, colors, key) {
+  if (!key) {
+    const palette = quantize(sampleForPalette(pixels), colors);
+    return {palette, indexed:applyPalette(pixels, palette)};
+  }
+  const count = applyColorKey(pixels, key);
+  const indexed = new Uint8Array(pixels.length / 4);
+  const transparentColor = [0, 0, 0];
+  if (!count) return {palette:[transparentColor], indexed};
+  // Build the palette from visible pixels only. Index zero is reserved in every frame.
+  let visible = pixels;
+  if (count < indexed.length) {
+    const source = new Uint32Array(pixels.buffer);
+    const compact = new Uint32Array(count);
+    for (let i = 0, j = 0; i < source.length; i++) {
+      if (pixels[4 * i + 3]) compact[j++] = source[i];
+    }
+    visible = new Uint8Array(compact.buffer);
+  }
+  const palette = quantize(sampleForPalette(visible), colors - 1);
+  const mapped = applyPalette(visible, palette);
+  for (let i = 0, j = 0; i < indexed.length; i++) {
+    if (pixels[4 * i + 3]) indexed[i] = mapped[j++] + 1;
+  }
+  return {palette:[transparentColor, ...palette], indexed};
+}
+self.onmessage = ({data}) => {
+  try {
+    const {rgba,w,h,colors,repeat,delay,first,last,key} = data;
+    const {palette,indexed} = indexFrame(new Uint8Array(rgba),colors,key);
+    const encoder = GIFEncoder({auto:false});
+    if (first) encoder.writeHeader();
+    encoder.writeFrame(indexed,w,h,{palette,first,repeat,delay,transparent:!!key,transparentIndex:0,dispose:key ? 2 : 0});
+    if (last) encoder.finish();
+    const chunk = encoder.bytes().buffer;
+    self.postMessage({chunk},[chunk]);
+  } catch { self.postMessage({error:true}); }
+};
+
+</script>
+<script>
+'use strict';
+// Match RGB before palette quantization so near colors can remain opaque at zero tolerance.
+function applyColorKey(pixels, key) {
+  const {r, g, b, tolerance} = key;
+  let opaque = pixels.length / 4;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (Math.abs(pixels[i] - r) <= tolerance &&
+        Math.abs(pixels[i + 1] - g) <= tolerance &&
+        Math.abs(pixels[i + 2] - b) <= tolerance) {
+      pixels[i + 3] = 0;
+      opaque--;
+    }
+  }
+  return opaque;
+}
+
+const $ = id => document.getElementById(id);
+const copy = {
+  ja: {
+    appLicense:'アプリ本体のMITライセンス',
+    licenseSources:'ライセンスとソース', encoderSource:'使用版のソース', quantSource:'該当ソース',
+    quantLicense:'PnnQuant.js 由来の減色処理のソースは MPL 2.0 で提供されます。',
+    intro:'動画から好きな区間を切り出して、アニメーションGIFに。',
+    preview:'プレビュー', source:'元動画', drop:'MP4をここにドロップ', local:'動画はこの端末内で処理します。',
+    pick:'MP4を選ぶ', replace:'動画を変更', ready:'GIFができました', save:'GIFを保存', fileSize:'ファイルサイズ', byteUnit:'バイト',
+    range:'切り出す区間', from:'開始時間', to:'終了時間', setIn:'現在位置を開始に', setOut:'現在位置を終了に',
+    playClip:'区間を再生', stopClip:'再生を停止', settings:'書き出し設定', edge:'出力サイズ（縦横比を保持）',
+    originalSize:'元サイズと同じ', noteWidth:'横幅620px（note用）', longEdge:px => '長辺の上限 ' + px + 'px',
+    sizeLimit:'幅または高さがGIFの上限（65,535px）を超えます。小さい出力サイズを選んでください。',
+    fps:'フレームレート', colors:'最大色数', loop:'繰り返し再生', size:'出力サイズ', frames:'フレーム数',
+    keyEnabled:'指定した色を透過', keyColor:'透過色', eyedropper:'スポイト', endPicking:'採色をやめる',
+    keyPreview:'透過確認', tolerance:'色の許容差', toleranceHint:'0%で選択色だけを透過します。',
+    pickHint:'透明にしたい部分をクリックしてください。Escで取り消せます。',
+    waitLabel:'先頭に戻る前のウェイト', waitUnit:'フレーム', cycle:'1ループの再生時間',
+    waitHint:seconds => '最後のコマに ' + seconds + ' 秒の待ち時間を追加します。',
+    invalidWait:max => '0～' + max + ' の整数を入力してください。',
+    convert:'GIFを作成', cancel:'中止', progress:'書き出しの進捗', loading:'動画を読み込んでいます…',
+    reading:'フレームを読み込んでいます…', processing:'フレーム', canceled:'書き出しを中止しました。',
+    badType:'MP4ファイルを選んでください。', badMedia:'動画を読み込めません。このブラウザで再生可能なMP4を選んでください。',
+    invalid:'開始・終了を動画の範囲内で指定し、終了時間を開始時間より後にしてください。',
+    encodeError:'GIFを作成できませんでした。区間または出力サイズを小さくして再度お試しください。',
+    seekError:'指定位置の映像を読み込めませんでした。元動画の再生と区間を確認してください。',
+    playError:'区間を再生できませんでした。元動画の再生ボタンでも確認できます。'
+  },
+  en: {
+    appLicense:'MIT license for the application code',
+    licenseSources:'Licenses and source', encoderSource:'Source for this build', quantSource:'Quantizer source',
+    quantLicense:'The source of the PnnQuant.js-derived quantizer is available under MPL 2.0.',
+    intro:'Turn a moment from your video into an animated GIF.',
+    preview:'Preview', source:'Source', drop:'Drop an MP4 here', local:'Your video stays on this device.',
+    pick:'Choose MP4', replace:'Change video', ready:'Your GIF is ready', save:'Save GIF', fileSize:'File size', byteUnit:'bytes',
+    range:'Clip range', from:'Start time', to:'End time', setIn:'Use playhead as start', setOut:'Use playhead as end',
+    playClip:'Play selection', stopClip:'Stop playback', settings:'Export settings', edge:'Output size (keep aspect ratio)',
+    originalSize:'Original size', noteWidth:'620 px wide (for note)', longEdge:px => 'Max. long edge: ' + px + ' px',
+    sizeLimit:'The width or height exceeds the GIF limit of 65,535 px. Choose a smaller output size.',
+    fps:'Frame rate', colors:'Max. colors', loop:'Loop playback', size:'Output size', frames:'Frame count',
+    keyEnabled:'Make a color transparent', keyColor:'Transparent color', eyedropper:'Eyedropper', endPicking:'Cancel picker',
+    keyPreview:'Transparency', tolerance:'Color tolerance', toleranceHint:'At 0%, only the exact color is transparent.',
+    pickHint:'Click the color to make transparent. Press Esc to cancel.',
+    waitLabel:'Pause before restarting', waitUnit:'frames', cycle:'Loop duration',
+    waitHint:seconds => 'Hold the last frame for an extra ' + seconds + ' s.',
+    invalidWait:max => 'Enter a whole number from 0 to ' + max + '.',
+    convert:'Create GIF', cancel:'Cancel', progress:'Export progress', loading:'Loading video…',
+    reading:'Reading frames…', processing:'frames', canceled:'Export canceled.',
+    badType:'Choose an MP4 video file.', badMedia:'Could not read this video. Choose an MP4 that plays in this browser.',
+    invalid:'Enter start and end times within the video, with the end after the start.',
+    encodeError:'Could not create the GIF. Try a shorter clip or a smaller output size.',
+    seekError:'Could not read a frame at the selected time. Check source playback and the clip range.',
+    playError:'Could not play the selection. Try the play button on the source video.'
+  }
+};
+let language = 'ja';
+try { if(localStorage.getItem('loopcut.language') === 'en') language = 'en'; } catch {}
+const t = key => copy[language][key];
+const video = $('video');
+let media = null, sourceUrl = '', loadController = null, job = null, output = null;
+let notice = null, view = 'source', clipPlaying = false, clipStop = 0;
+const num = id => $(id).valueAsNumber;
+const fmt = n => Number(n.toFixed(3)).toString();
+function formatGifSize(byteLength) {
+  const hundredths = Math.floor(byteLength / 10_000);
+  return (hundredths / 100).toFixed(2) + 'MB';
+}
+
+function nearestEvenPixels(pixels) {
+  return Math.max(2, 2 * Math.round(pixels / 2));
+}
+function frameSize() {
+  const preset = $('edge').value;
+  let {w, h} = media;
+  if (preset !== 'original') {
+    const fixedWidth = preset === 'note-width';
+    const sourceEdge = fixedWidth ? w : Math.max(w, h);
+    const targetEdge = fixedWidth ? 620 : Math.min(Number(preset), sourceEdge);
+    w = nearestEvenPixels(w * targetEdge / sourceEdge);
+    h = nearestEvenPixels(h * targetEdge / sourceEdge);
+  }
+  return Math.max(w, h) <= 65535 ? {w, h} : null;
+}
+function limits() {
+  if (!media) return null;
+  const size = frameSize();
+  if (!size) return null;
+  const start = num('from'), end = num('to');
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end > media.duration || end <= start) return null;
+  const duration = end - start;
+  const frames = Math.max(1, Math.round(duration * Number($('fps').value)));
+  const ticks = Math.max(1, Math.round(duration * 100));
+  return {start, end, duration, frames, ticks, ...size};
+}
+// GIF stores each frame delay in hundredths of a second as an unsigned 16-bit value.
+function frameTicks(clip, i) {
+  return Math.round((i + 1) * clip.ticks / clip.frames) - Math.round(i * clip.ticks / clip.frames);
+}
+function loopWait(clip) {
+  const fps = Number($('fps').value);
+  const lastTicks = clip ? frameTicks(clip, clip.frames - 1) : Math.ceil(100 / fps);
+  // Rounding the extra delay must still leave room for the last frame's own delay.
+  const max = Math.ceil((65535 - lastTicks + 0.5) * fps / 100) - 1;
+  const frames = $('loop').checked ? num('waitFrames') : 0;
+  const valid = Number.isInteger(frames) && frames >= 0 && frames <= max;
+  return {valid, max, ticks:valid ? Math.round(frames * 100 / fps) : 0};
+}
+function displayNotice() {
+  const p = $('message');
+  const invalid = media && !limits();
+  const n = invalid ? {key:frameSize() ? 'invalid' : 'sizeLimit', error:true} : notice;
+  p.hidden = !n;
+  p.textContent = n ? t(n.key) : '';
+  p.classList.toggle('error', !!n?.error);
+}
+function message(key, error = false) { notice = key ? {key, error} : null; displayNotice(); }
+function render() {
+  const s = limits(), working = !!job;
+  const wait = loopWait(s), looping = $('loop').checked;
+  $('waitField').hidden = !looping;
+  $('waitFrames').disabled = !looping;
+  $('waitFrames').max = wait.max;
+  $('waitFrames').setAttribute('aria-invalid',String(!wait.valid));
+  const hint = wait.valid ? t('waitHint')(fmt(wait.ticks / 100)) : t('invalidWait')(wait.max);
+  if ($('waitHint').textContent !== hint) $('waitHint').textContent = hint;
+  $('waitHint').classList.toggle('error',!wait.valid);
+  $('cycleRow').hidden = !looping;
+  $('cycleTime').textContent = s && wait.valid ? fmt((s.ticks + wait.ticks) / 100) + ' s' : '—';
+  $('trim').disabled = !media || working;
+  $('settingsFields').disabled = working;
+  $('replace').disabled = working;
+  $('convert').disabled = !s || !wait.valid || working;
+  $('playClip').disabled = !s;
+  $('playClip').textContent = t(clipPlaying ? 'stopClip' : 'playClip');
+  $('progressBox').hidden = !working;
+  if (job) {
+    $('progress').value = 100 * job.done / job.count;
+    $('counts').textContent = job.done ? job.done + ' / ' + job.count + ' ' + t('processing') : t('reading');
+  }
+  $('length').textContent = s ? fmt(s.duration) + ' s' : '—';
+  $('dimensions').textContent = s ? s.w + ' × ' + s.h : '—';
+  $('frames').textContent = s ? s.frames : '—';
+  $('screen').classList.toggle('empty', !media);
+  $('empty').hidden = !!media;
+  const keyed = $('keyEnabled').checked, picking = view === 'pick', mask = view === 'mask';
+  $('keyFields').hidden = !keyed;
+  $('keyTab').hidden = !keyed;
+  const canSample = media && frameSize() && !working;
+  $('keyTab').disabled = !canSample;
+  $('keyTab').setAttribute('aria-pressed',String(mask));
+  $('keyStage').hidden = !media || !(picking || mask);
+  $('keyCanvas').classList.toggle('picking',picking);
+  $('keyCanvas').classList.toggle('checker',mask);
+  $('pickHint').hidden = !picking;
+  $('eyedropperLabel').textContent = t(picking ? 'endPicking' : 'eyedropper');
+  $('eyedropper').setAttribute('aria-pressed',String(picking));
+  $('eyedropper').disabled = !canSample;
+  $('colorValue').textContent = $('keyColor').value.toUpperCase();
+  $('toleranceValue').textContent = $('tolerance').value + '%';
+  video.hidden = !media || view !== 'source';
+  $('gif').hidden = view !== 'gif';
+  $('gif').classList.toggle('checker',view === 'gif' && keyed);
+  $('filebar').hidden = !media;
+  $('srcTab').setAttribute('aria-pressed', String(view === 'source' || picking));
+  $('gifTab').setAttribute('aria-pressed', String(view === 'gif'));
+  $('gifTab').disabled = !output || working;
+  $('result').hidden = !output;
+  if (output) {
+    $('outputInfo').textContent = output.w + ' × ' + output.h + ' · ' + fmt(output.duration) + ' s';
+    $('gifSize').textContent = formatGifSize(output.blob.size);
+    $('gifBytes').textContent = output.blob.size.toLocaleString(language) + ' ' + t('byteUnit');
+  }
+  if (media) {
+    $('filename').textContent = media.file.name;
+    $('filename').title = media.file.name;
+    $('filemeta').textContent = media.w + ' × ' + media.h + ' · ' + fmt(media.duration) + ' s';
+  }
+  const left = media ? Math.max(0, Math.min(num('from') || 0, media.duration)) / media.duration : 0;
+  const right = media ? Math.max(0, Math.min(num('to') || 0, media.duration)) / media.duration : 0;
+  $('band').style.left = left * 100 + '%';
+  $('band').style.width = Math.max(0, right - left) * 100 + '%';
+  $('inRange').style.zIndex = left > 0.98 ? '2' : '0';
+  displayNotice();
+}
+function localize() {
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  for (const option of $('edge').options) {
+    if (!option.dataset.t) option.textContent = t('longEdge')(option.value);
+  }
+  document.querySelectorAll('[data-label]').forEach(el => el.setAttribute('aria-label',t(el.dataset.label)));
+  for (const code of ['ja','en']) $(code).setAttribute('aria-pressed', String(code === language));
+  render();
+}
+for (const code of ['ja','en']) $(code).onclick = () => {
+  language = code;
+  try { localStorage.setItem('loopcut.language', code); } catch {}
+  localize();
+};
+for (const opt of $('fps').options) { const v = opt.value; opt.value = v; opt.textContent = v + ' fps'; }
+function clearResult() {
+  if (output) URL.revokeObjectURL(output.url);
+  output = null;
+  if (view === 'gif') view = 'source';
+  $('gif').removeAttribute('src'); $('download').removeAttribute('href');
+}
+function stopClip(pause = true) {
+  cancelAnimationFrame(clipStop);
+  clipPlaying = false;
+  if (pause) video.pause();
+  $('playClip').textContent = t('playClip');
+}
+function edited(event) {
+  if (clipPlaying) stopClip();
+  clearResult(); message(null);
+  if (!$('keyEnabled').checked) view = 'source';
+  if (media) {
+    if (!frameSize()) view = 'source';
+    else if (['keyColor','tolerance'].includes(event?.target.id)) { stopClip(); view = 'mask'; }
+    if (view === 'mask' || view === 'pick') drawKeyFrame();
+    if (Number.isFinite(num('from'))) $('inRange').value = num('from');
+    if (Number.isFinite(num('to'))) $('outRange').value = num('to');
+  }
+  render();
+}
+for (const id of ['from','to','edge','fps','colors','loop','waitFrames','keyEnabled','keyColor','tolerance']) $(id).addEventListener('input', edited);
+function readColorKey() {
+  if (!$('keyEnabled').checked) return null;
+  const rgb = parseInt($('keyColor').value.slice(1),16);
+  return {r:rgb >> 16, g:(rgb >> 8) & 255, b:rgb & 255, tolerance:Math.round(num('tolerance') * 255 / 100)};
+}
+const keyCanvas = $('keyCanvas');
+const keyCtx = keyCanvas.getContext('2d',{willReadFrequently:true});
+function drawKeyFrame() {
+  if (!media || video.readyState < 2) return;
+  const {w,h} = frameSize();
+  keyCanvas.width = w; keyCanvas.height = h;
+  keyCanvas.style.setProperty('--frame-ratio',w / h);
+  keyCtx.imageSmoothingQuality = 'high';
+  keyCtx.drawImage(video,0,0,w,h);
+  if (view === 'mask') {
+    const frame = keyCtx.getImageData(0,0,w,h);
+    applyColorKey(frame.data,readColorKey());
+    keyCtx.putImageData(frame,0,0);
+  }
+}
+video.addEventListener('seeked',() => { if (view === 'mask' || view === 'pick') drawKeyFrame(); });
+function showKeyView(next) {
+  if (!media || job || !$('keyEnabled').checked) return;
+  stopClip(); view = next; render();
+  if (next !== 'source') drawKeyFrame();
+  if (next === 'pick') $('screen').scrollIntoView({block:'nearest'});
+}
+$('keyTab').onclick = () => showKeyView('mask');
+$('eyedropper').onclick = () => showKeyView(view === 'pick' ? 'source' : 'pick');
+document.addEventListener('keydown',e => { if (e.key === 'Escape' && view === 'pick') showKeyView('source'); });
+keyCanvas.onclick = e => {
+  if (view !== 'pick' || video.seeking || video.readyState < 2) return;
+  const rect = keyCanvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - rect.left) * keyCanvas.width / rect.width);
+  const y = Math.floor((e.clientY - rect.top) * keyCanvas.height / rect.height);
+  if (x < 0 || y < 0 || x >= keyCanvas.width || y >= keyCanvas.height) return;
+  const pixel = keyCtx.getImageData(x,y,1,1).data;
+  $('keyColor').value = '#' + Array.from(pixel.slice(0,3),channel => channel.toString(16).padStart(2,'0')).join('');
+  view = 'mask'; edited();
+};
+function previewAt(time) {
+  view = 'source'; stopClip(); render();
+  if (media && Number.isFinite(time)) video.currentTime = Math.max(0, Math.min(time, media.duration));
+}
+for (const [slider, field] of [['inRange','from'],['outRange','to']]) {
+  $(slider).oninput = () => {
+    const gap = Math.min(.001, media.duration);
+    let time = num(slider);
+    if (field === 'from' && Number.isFinite(num('to'))) time = Math.max(0, Math.min(time, num('to') - gap));
+    if (field === 'to' && Number.isFinite(num('from'))) time = Math.min(media.duration, Math.max(time, num('from') + gap));
+    $(field).value = fmt(time); edited(); previewAt(time);
+  };
+}
+for (const [id,field] of [['markIn','from'],['markOut','to']]) $(id).onclick = () => {
+  $(field).value = fmt(Math.min(media.duration, video.currentTime)); edited();
+};
+$('srcTab').onclick = () => { view = 'source'; render(); };
+$('gifTab').onclick = () => { if (output) { stopClip(); view = 'gif'; render(); } };
+$('playClip').onclick = async () => {
+  if (clipPlaying) { stopClip(); return; }
+  const s = limits(); if (!s) return;
+  previewAt(s.start); clipPlaying = true; render();
+  const check = () => {
+    if (!clipPlaying) return;
+    if (video.currentTime >= s.end || video.ended) { stopClip(); return; }
+    clipStop = requestAnimationFrame(check);
+  };
+  try { await video.play(); if (clipPlaying) check(); }
+  catch (err) { if (err.name !== 'AbortError') { stopClip(); message('playError',true); } }
+};
+video.onpause = () => { if (clipPlaying) stopClip(false); };
+function unload(el) { el.pause(); el.removeAttribute('src'); el.load(); }
+
+// Install all listeners before starting the media operation. Each exit removes them.
+function mediaEvent(el, event, perform, signal, errorKey) {
+  return new Promise((resolve,reject) => {
+    signal.throwIfAborted();
+    const cleanup = () => {
+      clearTimeout(timer); el.removeEventListener(event, ok); el.removeEventListener('error', fail);
+      signal.removeEventListener('abort', abort);
+    };
+    const ok = () => { cleanup(); resolve(); };
+    const fail = () => { cleanup(); reject(Error(errorKey)); };
+    const abort = () => { cleanup(); reject(signal.reason); };
+    const timer = setTimeout(fail, 30000);
+    el.addEventListener(event, ok); el.addEventListener('error', fail); signal.addEventListener('abort', abort, {once:true});
+    try { perform(); } catch { fail(); }
+  });
+}
+async function openFile(file) {
+  if (!file || job) return;
+  loadController?.abort();
+  const controller = new AbortController();
+  loadController = controller;
+  stopClip(); clearResult(); view = 'source'; unload(video);
+  if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+  sourceUrl = ''; media = null;
+  for (const id of ['from','to','inRange','outRange']) $(id).value = 0;
+  message('loading'); render();
+  if (!/\.(mp4|m4v)$/i.test(file.name) && !['video/mp4','video/x-m4v'].includes(file.type)) {
+    message('badType',true); return;
+  }
+  sourceUrl = URL.createObjectURL(file);
+  try {
+    await mediaEvent(video,'loadeddata',() => { video.preload = 'auto'; video.src = sourceUrl; },controller.signal,'badMedia');
+    if (!video.videoWidth || !video.videoHeight || !Number.isFinite(video.duration) || video.duration <= 0) throw Error('badMedia');
+    const duration = Math.floor(video.duration * 1000 + 0.000001) / 1000;
+    if (duration <= 0) throw Error('badMedia');
+    media = {file, duration, w:video.videoWidth, h:video.videoHeight};
+    for (const id of ['from','to','inRange','outRange']) $(id).max = duration;
+    $('from').value = $('inRange').value = 0;
+    $('to').value = $('outRange').value = Math.min(duration, 3);
+    message(null); render();
+  } catch (e) {
+    if (controller.signal.aborted) return;
+    unload(video); URL.revokeObjectURL(sourceUrl); sourceUrl = ''; message('badMedia',true); render();
+  }
+}
+$('pick').onclick = $('replace').onclick = () => $('file').click();
+$('file').onchange = () => { const f = $('file').files[0]; $('file').value = ''; openFile(f); };
+const screen = $('screen');
+window.addEventListener('dragover', e => { if(e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+window.addEventListener('drop', e => { if(e.dataTransfer.types.includes('Files')) e.preventDefault(); });
+screen.ondragover = e => { e.preventDefault(); if (!job) screen.classList.add('over'); };
+screen.ondragleave = e => { if (!screen.contains(e.relatedTarget)) screen.classList.remove('over'); };
+screen.ondrop = e => { e.preventDefault(); screen.classList.remove('over'); openFile(e.dataTransfer.files[0]); };
+
+function encodeFrame(worker, payload, signal) {
+  return new Promise((resolve,reject) => {
+    signal.throwIfAborted();
+    const cleanup = () => {
+      worker.removeEventListener('message', reply); worker.removeEventListener('error', fail);
+      worker.removeEventListener('messageerror', fail); signal.removeEventListener('abort', abort);
+    };
+    const fail = () => { cleanup(); reject(Error('encodeError')); };
+    const abort = () => { cleanup(); reject(signal.reason); };
+    const reply = e => { if (e.data.error) return fail(); cleanup(); resolve(e.data.chunk); };
+    worker.addEventListener('message',reply); worker.addEventListener('error',fail); worker.addEventListener('messageerror',fail);
+    signal.addEventListener('abort',abort,{once:true});
+    try { worker.postMessage(payload,[payload.rgba]); } catch { fail(); }
+  });
+}
+$('cancel').onclick = () => job?.controller.abort();
+$('convert').onclick = async () => {
+  const s = limits();
+  const wait = loopWait(s);
+  if (!s || !wait.valid || job) return;
+  stopClip(); view = 'source'; message(null);
+  const controller = new AbortController(), signal = controller.signal;
+  job = {controller, done:0, count:s.frames}; render();
+  const reader = document.createElement('video');
+  reader.muted = true; reader.playsInline = true; reader.preload = 'auto';
+  let worker, workerUrl;
+  try {
+    workerUrl = URL.createObjectURL(new Blob([$('workerSource').textContent],{type:'text/javascript'}));
+    worker = new Worker(workerUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = s.w; canvas.height = s.h;
+    const ctx = canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+    ctx.imageSmoothingQuality = 'high';
+    await mediaEvent(reader,'loadeddata',() => { reader.src = sourceUrl; },signal,'seekError');
+    const parts = [], colors = Number($('colors').value), repeat = $('loop').checked ? 0 : -1;
+    const key = readColorKey();
+    for (let i = 0; i < s.frames; i++) {
+      signal.throwIfAborted();
+      const time = s.start + s.duration * i / s.frames;
+      if (Math.abs(reader.currentTime - time) > 1e-7)
+        await mediaEvent(reader,'seeked',() => { reader.currentTime = time; },signal,'seekError');
+      ctx.drawImage(reader,0,0,s.w,s.h);
+      const rgba = ctx.getImageData(0,0,s.w,s.h).data.buffer;
+      const last = i === s.frames - 1;
+      const ticks = frameTicks(s,i) + (last ? wait.ticks : 0);
+      const chunk = await encodeFrame(worker,{rgba,w:s.w,h:s.h,colors,repeat,key,delay:ticks*10,first:i===0,last},signal);
+      parts.push(chunk); job.done = i + 1; render();
+    }
+    signal.throwIfAborted();
+    const blob = new Blob(parts,{type:'image/gif'});
+    const url = URL.createObjectURL(blob);
+    clearResult(); output = {blob,url,w:s.w,h:s.h,duration:(s.ticks + wait.ticks)/100}; view = 'gif';
+    $('gif').src = url;
+    $('download').href = url;
+    $('download').download = media.file.name.replace(/\.[^.]+$/,'') + '_' + fmt(s.start) + '-' + fmt(s.end) + 's.gif';
+    message(null);
+  } catch (e) {
+    if (signal.aborted) message('canceled');
+    else message(e.message === 'seekError' ? 'seekError' : 'encodeError',true);
+  } finally {
+    worker?.terminate();
+    if (workerUrl) URL.revokeObjectURL(workerUrl);
+    unload(reader); job = null; render();
+  }
+};
+localize();
+
+</script>
+</body>
+</html>
