@@ -1,4 +1,4 @@
-# Loopcut v1.0.0 — Third-party notices
+# Loopcut v1.1.0 — Third-party notices
 
 LoopcutのGIFエンコーダーは、オフラインでも使えるように `index.html` に同梱されています。以下のリンクから、このリリースが使用したソースとライセンスを確認できます。
 
@@ -33,12 +33,11 @@ DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 
-## PnnQuant.js 由来の減色処理
+## Loopcutの減色処理
 
-Copyright (C) 2004-2019 Mark Tyler and Dmitry Groshev  
-Copyright (c) 2018-2021 Miller Cy Chan
+減色はLoopcutの内製処理を使用します。gifencからはGIF書き込みに必要な `index.js`、`stream.js`、`constants.js`、`lzwEncode.js` のみを同梱し、`index.js` の減色関連のimport/exportを削除しています。外部の減色処理は同梱しません。
 
-gifencの `src/pnnquant2.js` はPnnQuant.jsに由来します。この部分のソースは Mozilla Public License 2.0（MPL-2.0）で提供されます。使用版のソースは次のリンクから取得できます。[使用版のpnnquant2.js](https://github.com/mattdesl/gifenc/blob/27db5b982dba701ca440b55ea36fad3999040973/src/pnnquant2.js) · [PnnQuant.js](https://github.com/mcychan/PnnQuant.js) · [MPL 2.0 全文](https://www.mozilla.org/en-US/MPL/2.0/)
+色差計算にはBjörn OttossonによるOklabの公開式を使用しています。[Oklabの説明と公開式](https://bottosson.github.io/posts/oklab/)
 
 ## GIF
 

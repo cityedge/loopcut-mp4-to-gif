@@ -1,0 +1,228 @@
+<!doctype html><html><meta charset="utf-8"><title>Loopcut QA</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9fb9'/%3E%3Cg transform='translate(4 4)' fill='none' stroke='%2324141c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 5H7a4 4 0 0 0-4 4v6m5 4h9a4 4 0 0 0 4-4V9'/%3E%3Cpath d='m14 2 3 3-3 3M10 16l-3 3 3 3m1-14 5 4-5 3z'/%3E%3C/g%3E%3C/svg%3E">
+<style>body{margin:0;font:14px monospace;background:#111;color:white}#report{padding:0 10px;white-space:pre-wrap}iframe{border:0;width:100%;height:830px}</style>
+<pre id="report">Starting verification…</pre><iframe src="../dist/index.html"></iframe>
+<script>
+const report = document.querySelector('#report');
+const log = s => report.textContent+='\n'+s;
+const frame = document.querySelector('iframe');
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const check = (value, msg) => {if(!value)throw Error(msg);};
+frame.onload = async () => {
+ try{
+  const win=frame.contentWindow, doc=frame.contentDocument, el=id=>doc.getElementById(id);
+  check(!el('quantMethod')&&!el('skinFields'),'only native precision is available');
+  const until=async (fn,label,ms=45000) => {
+    const start=performance.now();
+    while(!fn()){if(performance.now()-start>ms)throw Error(label+' — '+el('message').textContent);await wait(35);}
+  };
+  const file = async name => new File([await (await fetch(name)).arrayBuffer()],name,{type:'video/mp4'});
+  const load = f => {const dt=new DataTransfer();dt.items.add(f);el('file').files=dt.files;el('file').dispatchEvent(new Event('change'));};
+  const set=(id,value)=>{el(id).value=value;el(id).dispatchEvent(new Event('input'));};
+  async function colorsAndTiming(blob,expected,ordered){
+    const data=new Uint8Array(await blob.arrayBuffer());
+    const view=new DataView(data.buffer);
+    const decoder=new ImageDecoder({data,type:'image/gif'});
+    await decoder.tracks.ready;
+    const {frameCount}=decoder.tracks.selectedTrack;
+    check(frameCount===expected,'frame count '+frameCount);
+    let total=0, prev=-1, changes=0, colorString='';
+    const delays=[], hashes=[];
+    const cv=document.createElement('canvas');cv.width=32;cv.height=24;
+    const ctx=cv.getContext('2d',{willReadFrequently:true});
+    for(let i=0;i<frameCount;i++){
+      const {image}=await decoder.decode({frameIndex:i});
+      total+=image.duration/1000;delays.push(image.duration/1000);
+      ctx.drawImage(image,0,0,32,24);image.close();
+      const pixels=ctx.getImageData(0,0,32,24).data;
+      let hash=0;
+      for(const b of pixels)hash=(hash*31+b)|0;
+      if(hash!==prev)changes++;prev=hash;hashes.push(hash);
+      const rgb=Array.from(pixels.slice(0,3));
+      colorString+='RGB'[rgb.indexOf(Math.max(...rgb))];
+    }
+    decoder.close();
+    if(ordered)check(colorString===ordered,'colors: '+colorString);
+    return {n:frameCount,total,changes,delays,hashes,size:[view.getUint16(6,true),view.getUint16(8,true)],loop:new TextDecoder('latin1').decode(data).includes('NETSCAPE2.0')};
+  }
+  check(el('convert').disabled,'initial button');
+  el('en').click();check(el('pick').textContent==='Choose MP4','English labels');
+  log('Checking H.264 support: '+el('video').canPlayType('video/mp4; codecs="avc1.42E01E"'));
+  load(await file('test-landscape.mp4'));
+  await until(()=>!el('convert').disabled,'load landscape',12000);
+  check(el('from').value==='0' && el('to').value==='4' && el('outRange').value==='4','short video selects full duration');
+  check(el('edge').value==='note-width' && el('frames').textContent==='48' && el('dimensions').textContent==='620 × 348','default size and frame count');
+  check(el('waitFrames').value==='24' && el('cycleTime').textContent==='6 s','default 24-frame wait');
+  log('Defaults: full 4-second clip, 620 × 348, 48 frames, 24-frame wait, 6-second loop');
+  set('edge',480); set('waitFrames',0);
+  // Sample inside the 24 fps source frames for stable pixel-by-pixel playback comparisons.
+  set('from',0.020); set('to',3.020);
+  el('convert').click();
+  await until(()=>!el('result').hidden,'GIF export');
+  const out=await (await fetch(el('download').href)).blob();
+  check(!el('result').hidden && !el('gifSize').hidden,'size visible before saving');
+  const expectedSize=(Math.floor(out.size/1000000))+'.'+String(Math.floor(out.size%1000000/10000)).padStart(2,'0')+'MB';
+  check(el('gifSize').textContent===expectedSize,'real output size '+out.size+' bytes');
+  check(el('gifBytes').textContent===out.size.toLocaleString('en')+' bytes','exact byte count');
+  for(const [n,expected] of [[1,'0.00MB'],[9999,'0.00MB'],[10000,'0.01MB'],[1048576,'1.04MB'],[9999999,'9.99MB'],[10000000,'10.00MB'],[10000001,'10.00MB'],[19999999,'19.99MB'],[20000000,'20.00MB'],[20009999,'20.00MB'],[20010000,'20.01MB']]) {
+    check(win.formatGifSize(n)===expected,'MB truncation at '+n+' bytes');
+  }
+  el('ja').click();check(el('gifBytes').textContent===out.size.toLocaleString('ja')+' バイト','Japanese byte count');
+  el('en').click();log('GIF size before save: '+out.size+' bytes = '+expectedSize+'; 10/20 MB boundary checks passed');
+  const a=await colorsAndTiming(out,36);
+  check(a.total===3000 && a.changes>30 && a.loop && a.size+''==='480,270',JSON.stringify(a));
+  log('Baseline: 36 frames, 3000 ms');
+  set('waitFrames',12);
+  check(el('cycleTime').textContent==='4 s' && el('result').hidden,'invalidate and recompute duration');
+  el('convert').click();await until(()=>!el('result').hidden,'export with wait');
+  const held=await colorsAndTiming(await (await fetch(el('download').href)).blob(),36);
+  check(held.loop && held.total===4000 && el('outputInfo').textContent.includes('4 s'),'loop length including wait');
+  check(held.hashes.join()===a.hashes.join() && held.delays.slice(0,-1).join()===a.delays.slice(0,-1).join(),'unchanged motion and timing (different frames: '+a.hashes.map((hash,i)=>hash===held.hashes[i]?'':i).filter(i=>i!=='').join(',')+', delays: '+held.delays+')');
+  check(held.delays.at(-1)===a.delays.at(-1)+1000,'hold last frame');
+  log('12 fps, 12 wait frames: final frame +1000 ms; images and all other delays identical');
+  set('waitFrames',1);set('fps',30);
+  check(el('cycleTime').textContent==='3.03 s','recompute on fps change');
+  for(const bad of ['-1','0.5','','99999999']){
+    set('waitFrames',bad);check(el('convert').disabled && el('waitFrames').getAttribute('aria-invalid')==='true','invalid wait '+bad);
+  }
+  el('loop').click();check(!el('convert').disabled && el('waitField').hidden,'ignore invalid wait when off');
+  el('loop').click();check(el('convert').disabled,'re-enable invalid wait');
+  set('fps',12);set('waitFrames',12);
+  el('srcTab').click();set('from',1);set('to',0.5);check(el('convert').disabled,'invalid range');
+  set('to',3.5);el('convert').click();el('cancel').click();
+  await until(()=>!el('convert').disabled,'cancel');check(el('message').textContent.includes('canceled'),'cancel message');
+  load(await file('test-portrait.mp4'));await until(()=>el('filename').textContent==='test-portrait.mp4','load portrait');
+  set('from',.4);set('to',2);set('fps',10);el('loop').click();set('colors',64);set('edge',240);
+  el('playClip').click();await until(()=>el('video').paused && el('video').currentTime>=1.99,'play clip',9000);
+  el('convert').click();await until(()=>!el('result').hidden,'convert portrait');
+  const out2=await (await fetch(el('download').href)).blob();
+  const b=await colorsAndTiming(out2,16,'RRRRGGGGGGGGBBBB');
+  check(b.total===1600 && !b.loop && b.size+''==='136,240',JSON.stringify(b));
+  check(el('download').download==='test-portrait_0.4-2s.gif','download name');
+  log('Loop off: saved wait ignored, 16 frames, 1600 ms, no repeat extension');
+  el('loop').click();check(el('waitFrames').value==='12' && !el('waitField').hidden,'restore wait');
+  set('to',.48);set('fps',12);set('waitFrames',1);
+  el('convert').click();await until(()=>!el('result').hidden,'single-frame export');
+  const single=await colorsAndTiming(await (await fetch(el('download').href)).blob(),1);
+  check(single.total===160 && single.loop,'single frame timing '+single.total);
+  log('One-frame clip and fractional 12 fps delay OK');
+  log('Cancel, retry, range validation, selected playback and filename OK');
+  load(await file('test-key.mp4'));
+  await until(()=>el('filename').textContent==='test-key.mp4','open key fixture');
+  set('fps',10);set('waitFrames',5);
+  check(!el('keyEnabled').checked && el('keyFields').hidden,'transparency off by default');
+  el('keyEnabled').click();el('eyedropper').click();
+  check(!el('pickHint').hidden && el('video').paused,'paused source for picker');
+  const canvas=el('keyCanvas'), ctx=canvas.getContext('2d');
+  const rect=canvas.getBoundingClientRect(), stage=el('keyStage').getBoundingClientRect();
+  check(Math.abs(rect.width / rect.height - 96/160)<.01 && rect.width < stage.width-5,'portrait canvas excludes letterbox');
+  el('keyStage').dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:stage.left+1,clientY:stage.top+3}));
+  check(!el('pickHint').hidden,'letterbox ignored');
+  doc.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  check(el('pickHint').hidden && !el('video').hidden,'Escape cancels sampling');
+  el('eyedropper').click();
+  const px=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data);
+  const expectedHex='#'+px(48,88).slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+  canvas.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:rect.left+rect.width*.5,clientY:rect.top+rect.height*.55}));
+  check(el('keyColor').value===expectedHex && !el('video').hidden,'sampled source RGB and returned to source');
+  set('tolerance',0);
+  el('keyTab').click();
+  check(px(48,88)[3]===0 && px(16,40)[3]===255 && px(16,128)[3]===255,'exact color isolation');
+  set('tolerance',5);check(!el('video').hidden,'tolerance edit returns to source');
+  el('keyTab').click();check(px(16,128)[3]===0,'tolerance removes compressed near green');
+  async function inspectKeyedGif(keyed) {
+    el('convert').click(); await until(()=>!el('result').hidden,'keyed GIF encode');
+    const data=await (await fetch(el('download').href)).arrayBuffer();
+    const decoder=new ImageDecoder({data,type:'image/gif'});
+    await decoder.tracks.ready;
+    check(decoder.tracks.selectedTrack.frameCount===15,'keyed frame count');
+    const c=doc.createElement('canvas');c.width=96;c.height=160;
+    const cx=c.getContext('2d',{willReadFrequently:true});
+    const alpha=(x,y)=>cx.getImageData(x,y,1,1).data[3];
+    let ms=0;
+    for(let i=0;i<15;i++){
+      const {image}=await decoder.decode({frameIndex:i});
+      ms+=image.duration/1000;cx.clearRect(0,0,96,160);cx.drawImage(image,0,0);image.close();
+      check(alpha(48,88)===(keyed?0:255),'background alpha '+i);
+      check(alpha(16,128)===(keyed?0:255),'near color alpha '+i);
+      check(alpha(16,48)===(!keyed||i<5?255:0),'moving subject and disposal, left '+i);
+      check(alpha(72,48)===(!keyed||(i>=5&&i<10)?255:0),'moving subject and disposal, right '+i);
+    }
+    check(ms===2000 && el('outputInfo').textContent.includes('2 s'),'keyed loop wait');
+    decoder.close();
+  }
+  await inspectKeyedGif(true);
+  el('eyedropper').click(); check(!el('keyStage').hidden && el('gif').hidden,'sample again from output view');
+  el('eyedropper').click();
+  el('keyEnabled').click();check(el('keyFields').hidden && el('result').hidden,'off invalidates previous output');
+  await inspectKeyedGif(false);
+  log('Eyedropper with portrait letterboxing, tolerance, transparency off/on, composited moving opaque subject, fully clear frames, loop wait all OK');
+  for (const [source, width, height] of [
+    ['test-landscape.mp4',620,348],
+    ['test-portrait.mp4',620,1102],
+    ['width-square.mp4',620,620]
+  ]) {
+    load(await file(source));await until(()=>el('filename').textContent===source,'load for note preset');
+    set('to',0.20);set('fps',10);set('edge','note-width');
+    check(el('dimensions').textContent===width+' × '+height,'note preview dimensions');
+    for(const [locale, label] of [['ja','横幅620px（note用）'],['en','620 px wide (for note)']]) {
+      el(locale).click();check(el('edge').selectedOptions[0].textContent===label && el('edge').value==='note-width','localized note option');
+    }
+    el('keyEnabled').click();el('eyedropper').click();
+    check(el('keyCanvas').width===width && el('keyCanvas').height===height,'note picker dimensions');
+    el('keyEnabled').click();
+    el('convert').click();await until(()=>!el('result').hidden,'note GIF export');
+    const blob=await(await fetch(el('download').href)).blob(), data=new DataView(await blob.arrayBuffer());
+    check(data.getUint16(6,true)===width && data.getUint16(8,true)===height,'note GIF dimensions');
+    check(el('outputInfo').textContent.includes(width+' × '+height) && el('gifSize').textContent===win.formatGifSize(blob.size),'note result dimensions and size');
+    set('edge',240);check(el('result').hidden,'old note result invalidated');
+    log(source+' verified GIF: '+width+' × '+height);
+  }
+  load(await file('odd-dimensions.mp4'));await until(()=>el('filename').textContent==='odd-dimensions.mp4','load odd source');
+  check(el('filemeta').textContent.includes('1279 × 719'),'odd source dimensions');
+  set('to',0.20);set('fps',10);
+  for (const [edge,height] of [[240,134],[320,180],[480,270],[640,360],[800,450],[960,540],[1280,720]]) {
+    set('edge',edge);
+    check(el('dimensions').textContent===edge+' × '+height,'even preview for '+edge);
+    el('convert').click();await until(()=>!el('result').hidden,'even GIF export');
+    const data=new DataView(await (await fetch(el('download').href)).arrayBuffer());
+    check(data.getUint16(6,true)===edge && data.getUint16(8,true)===height,'even GIF dimensions for '+edge);
+  }
+  check(win.nearestEvenPixels(0.4)===2 && win.nearestEvenPixels(349)===350,'minimum and midpoint');
+  log('Verified even GIF dimensions for every long-edge preset, including a 1279 × 719 source');
+  set('edge','original');
+  for (const [name, w, h] of [
+    ['original-fhd.mp4',1920,1080], ['original-4k.mp4',3840,2160], ['test-portrait.mp4',180,320],
+    ['odd-dimensions.mp4',1279,719]
+  ]) {
+    load(await file(name));await until(()=>el('filename').textContent===name,'load original-size fixture');
+    set('to',0.4); set('fps',5);
+    for(const [locale,label] of [['ja','元サイズと同じ'],['en','Original size']]) {
+      el(locale).click();check(el('edge').selectedOptions[0].textContent===label,'original-size label');
+    }
+    check(el('dimensions').textContent===w+' × '+h,'original-size preview');
+    if (name==='odd-dimensions.mp4') {
+      el('keyEnabled').click();el('eyedropper').click();
+      check(el('keyCanvas').width===w && el('keyCanvas').height===h,'original-size odd picker dimensions');
+      el('keyEnabled').click();
+    }
+    el('convert').click();await until(()=>!el('result').hidden,'original-size export',60000);
+    const blob=await(await fetch(el('download').href)).blob();
+    const decoded=await colorsAndTiming(blob,2);
+    check(decoded.size[0]===w && decoded.size[1]===h,'original-size encoded GIF');
+    check(el('gifSize').textContent===win.formatGifSize(blob.size),'original-size bytes');
+    set('edge',240);check(el('result').hidden,'original-size result invalidation');
+    set('edge','original');
+    log('Original size: '+name+' → '+w+' × '+h+', 2 decoded frames');
+  }
+  load(await file('width-tall.mp4'));await until(()=>el('filename').textContent==='width-tall.mp4','load narrow file');
+  set('edge','note-width');
+  check(el('convert').disabled && el('message').textContent.includes('height exceeds'),'GIF 16-bit dimension limit');
+  set('edge',240);check(!el('convert').disabled,'long edge recovery');
+  el('ja').click();
+  load(new File(['broken'],'broken.mp4',{type:'video/mp4'}));
+  await until(()=>el('message').textContent.includes('動画を読み込めません'),'bad file',7000);
+  log('Language, invalid file OK. ALL TESTS PASSED');
+ }catch(e){log('FAILED '+e+' '+e.stack);}
+};
+</script></html>

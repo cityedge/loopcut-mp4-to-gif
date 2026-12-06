@@ -28,7 +28,8 @@ See "Licenses and source" in the footer and the worker source below. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Loopcut v1.0.0 · MP4 to GIF</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff9fb9'/%3E%3Cg transform='translate(4 4)' fill='none' stroke='%2324141c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 5H7a4 4 0 0 0-4 4v6m5 4h9a4 4 0 0 0 4-4V9'/%3E%3Cpath d='m14 2 3 3-3 3M10 16l-3 3 3 3m1-14 5 4-5 3z'/%3E%3C/g%3E%3C/svg%3E">
+<title>Loopcut v1.1.0 · MP4 to GIF</title>
 <style>
 :root{color-scheme:dark;--bg:#111217;--panel:#1a1b22;--inset:#121319;--line:#363741;--muted:#adaebd;--text:#f5f3f5;--pink:#ff9fb9;--darkpink:#301520;--radius:16px;font-family:Inter,"Segoe UI","Yu Gothic UI",Meiryo,sans-serif}
 *{box-sizing:border-box}
@@ -43,19 +44,19 @@ button:not(:disabled):hover,a.action:hover{filter:brightness(1.12)}
 [hidden]{display:none!important}
 .top{border-bottom:1px solid #2c2d35;background:#16171d}
 .top-inner,main{max-width:1172px;margin:auto;padding:0 clamp(16px,4vw,48px)}
-.top-inner{height:63px;display:flex;align-items:center;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:11px;font-size:22px;font-weight:700;letter-spacing:-.9px}
-.brandmark{width:32px;height:29px;display:grid;place-items:center;border-radius:8px;background:var(--pink);color:#24141c}
+.top-inner{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-copy{min-width:0}.brand-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:22px;font-weight:700;letter-spacing:-.7px;line-height:1.2;margin:0}
+.version{font-size:12px;color:var(--pink);border:1px solid #543947;border-radius:6px;padding:2px 7px}
+.brand p{font-size:13px;color:var(--muted);margin:5px 0 0;line-height:1.4}
+.brandmark{width:32px;height:29px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--pink);color:#24141c}
 .icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .brandmark .icon{width:22px;height:22px}
-.lang{background:var(--inset);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;padding:3px;gap:2px}
+.lang{flex:none;background:var(--inset);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;padding:3px;gap:2px}
 .lang button{font-size:13px;border:0;border-radius:6px;color:var(--muted);padding:4px 10px;background:transparent;min-height:28px}
 .lang button[aria-pressed=true]{background:#373741;color:white}
-main{padding-top:clamp(21px,4vh,42px);padding-bottom:36px}
-.intro{margin:0 0 22px}
-h1{font-size:clamp(32px,4.4vw,52px);line-height:1.12;letter-spacing:-.055em;margin:0 0 7px;font-weight:720}
-h1 span{color:var(--pink);font-weight:430;font-size:.76em;letter-spacing:-.08em;display:inline-block;transform:translateY(-2px);margin:0 .11em}
-.intro p{margin:0;color:var(--muted);font-size:15px}
+main{padding-top:20px;padding-bottom:36px}
 .workspace{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(278px,1fr);gap:18px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);min-width:0;overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -69,7 +70,7 @@ h3{font-size:15px}
 .credits{margin-top:20px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
 .credits p{margin:.3rem 0}.credits summary{cursor:pointer;width:fit-content}
 .credits a{color:var(--pink);text-underline-offset:2px}.credits a:focus-visible,.credits summary:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-.tabs{display:flex;gap:3px;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--inset)}
+.tabs{display:flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--inset)}
 .tabs button{border:none;background:transparent;color:var(--muted);border-radius:4px;padding:3px 10px;font-size:13px;line-height:1.5}
 .tabs button[aria-pressed=true]{background:#33343e;color:white}
 .tabs button:disabled{color:#82828d}
@@ -92,8 +93,11 @@ h3{font-size:15px}
 .btn,.action{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#292a33;border:1px solid #4a4b58;border-radius:8px;color:var(--text);padding:8px 13px;line-height:1.45;text-decoration:none;font-weight:550;font-size:14px;min-height:36px}
 .btn .icon,.action .icon{width:16px;height:16px}
 .btn:disabled{color:#9899a7;background:#25262e;border-color:#393a44}
-.filebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
-.filemeta{min-width:0}
+.filebar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.filemeta{min-width:0;flex:1 1 130px}
+.file-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+.transport{display:flex;align-items:center;gap:4px}
+.transport .btn{padding:7px;width:34px;min-height:34px}
 #filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;display:block}
 #filemeta{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .filebar .btn{flex:none}
@@ -132,6 +136,11 @@ select{width:100%;appearance:none;border:1px solid #454651;background:var(--inse
 .color-tools input{width:38px;height:36px;padding:2px;background:var(--inset);border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .color-tools output,.key-fields output{font-variant-numeric:tabular-nums}
 .key-fields input[type=range]{width:100%;accent-color:var(--pink);margin:0}
+#outputTime{display:block;margin-top:4px}
+#qualityPreview{width:100%;margin-bottom:8px}
+#qualityPreview[aria-pressed=true]{background:var(--pink);color:var(--darkpink);border-color:var(--pink)}
+#qualityHint{margin:0 0 14px}
+#qualityInfo{margin:0;padding:10px 18px;background:#272129;color:var(--pink);font-size:13px}
 .settings fieldset,fieldset{margin:0;border:0;padding:0;min-width:0}
 .summary{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:6px;font-size:14px}
 .summary span{color:var(--muted)}.summary strong{font-weight:550;font-variant-numeric:tabular-nums}
@@ -147,8 +156,9 @@ progress{width:100%;height:6px;accent-color:var(--pink)}
 .result-size b{color:var(--text);font-size:16px}.result-size small{display:block;font-size:12px}
 .result .action{background:#ffc0d1;border-color:#ffc0d1;color:var(--darkpink)}
 button:disabled,select:disabled,input:disabled{cursor:default}
-@media(max-width:780px){.workspace{grid-template-columns:1fr}.screen{height:clamp(250px,52vw,365px)}.settings{gap:15px}.top-inner{height:54px}}
-@media(max-width:410px){.panelhead,.trim,.settings,.filebar{padding-inline:12px}.timefields{gap:9px}.top-inner,main{padding-inline:12px}.intro p{font-size:14px}}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}.screen{height:clamp(250px,52vw,365px)}.settings{gap:15px}.top-inner{align-items:flex-start}.brand h1{font-size:19px}}
+@media(max-width:520px){.top-inner{flex-wrap:wrap;gap:10px}.brand{flex:1 1 100%}.lang{margin-left:43px}.brand-title{gap:8px}.filemeta{flex-basis:100%}}
+@media(max-width:410px){.panelhead,.trim,.settings,.filebar{padding-inline:12px}.timefields{gap:9px}.top-inner,main{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -161,23 +171,27 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4m-13 5v4h18v-4"/></symbol>
 <symbol id="strip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16m10-16v16M3 9h4M3 15h4m10-6h4m-4 6h4"/></symbol>
 <symbol id="pipette" viewBox="0 0 24 24"><path d="m13 7 4 4M4 20l1-5L16 4a2 2 0 0 1 3 3L8 18z"/></symbol>
+<symbol id="first-icon" viewBox="0 0 24 24"><path d="M5 5v14m14-14L8 12l11 7z"/></symbol>
+<symbol id="last-icon" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7-11 7z"/></symbol>
+<symbol id="play-icon" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></symbol>
+<symbol id="pause-icon" viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/></symbol>
 </svg>
-<header class="top"><div class="top-inner"><div class="brand"><span class="brandmark"><svg class="icon"><use href="#logo"/></svg></span>Loopcut</div><div class="lang" role="group" aria-label="Language"><button id="ja" lang="ja" aria-pressed="true">日本語</button><button id="en" lang="en" aria-pressed="false">EN</button></div></div></header>
+<header class="top"><div class="top-inner"><div class="brand"><span class="brandmark"><svg class="icon"><use href="#logo"/></svg></span><div class="brand-copy"><div class="brand-title"><h1>Loopcut MP4 to GIF</h1><span class="version">v1.1.0</span></div><p data-t="intro"></p></div></div><div class="lang" role="group" aria-label="Language"><button id="ja" lang="ja" aria-pressed="true">日本語</button><button id="en" lang="en" aria-pressed="false">EN</button></div></div></header>
 <main>
-<div class="intro"><h1>MP4 <span>to</span> GIF</h1><p data-t="intro"></p></div>
 <div class="workspace">
 <section class="panel" aria-labelledby="previewTitle">
-<div class="panelhead row"><div class="heading"><svg class="icon"><use href="#monitor"/></svg><h2 id="previewTitle" data-t="preview"></h2></div><div class="tabs" role="group" data-label="preview"><button id="srcTab" aria-pressed="true" data-t="source"></button><button id="keyTab" aria-pressed="false" data-t="keyPreview" hidden></button><button id="gifTab" aria-pressed="false" disabled>GIF</button></div></div>
+<div class="panelhead row"><div class="heading"><svg class="icon"><use href="#monitor"/></svg><h2 id="previewTitle" data-t="preview"></h2></div><div class="tabs" role="group" data-label="preview"><button id="srcTab" aria-pressed="true" data-t="source"></button><button id="keyTab" aria-pressed="false" data-t="keyPreview" hidden></button><button id="qualityTab" aria-pressed="false" data-t="qualityTab" disabled></button><button id="gifTab" aria-pressed="false" disabled>GIF</button></div></div>
 <div class="screen empty" id="screen">
 <div class="emptybox" id="empty"><span class="film" aria-hidden="true"><i></i></span><h3 data-t="drop"></h3><p data-t="local"></p><button class="btn" id="pick"><svg class="icon"><use href="#folder"/></svg><span data-t="pick"></span></button></div>
-<video id="video" controls playsinline muted hidden></video><img id="gif" alt="GIF" hidden>
+<video id="video" controls playsinline muted hidden></video><img id="gif" alt="GIF" hidden><img id="qualityGif" data-label="qualityPreview" alt="" hidden>
 <div class="key-stage" id="keyStage" hidden><canvas id="keyCanvas" data-label="keyPreview"></canvas></div>
 </div>
 <p class="pick-hint" id="pickHint" role="status" data-t="pickHint" hidden></p>
+<p id="qualityInfo" hidden></p>
 <input type="file" id="file" accept=".mp4,.m4v,video/mp4" hidden>
-<div class="filebar" id="filebar" hidden><div class="filemeta"><b id="filename"></b><div id="filemeta"></div></div><button class="btn" id="replace" data-t="replace"></button></div>
+<div class="filebar" id="filebar" hidden><div class="filemeta"><b id="filename"></b><div id="filemeta"></div></div><div class="file-actions"><div class="transport" role="group" data-label="navigation"><button class="btn" id="navFirst" type="button" data-label="navFirst" disabled><svg class="icon" aria-hidden="true"><use href="#first-icon"/></svg></button><button class="btn" id="navToggle" type="button" data-label="navPlay" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use id="navToggleIcon" href="#play-icon"/></svg></button><button class="btn" id="navLast" type="button" data-label="navLast" disabled><svg class="icon" aria-hidden="true"><use href="#last-icon"/></svg></button></div><button class="btn" id="replace" data-t="replace"></button></div></div>
 <div class="result" id="result" hidden>
-<div><strong data-t="ready"></strong><span class="subtle" id="outputInfo"></span></div>
+<div><strong data-t="ready"></strong><span class="subtle" id="outputInfo"></span><span class="subtle" id="outputTime"></span></div>
 <div class="save-tools">
 <div class="result-size"><span data-t="fileSize"></span> <b id="gifSize"></b><small id="gifBytes"></small></div>
 <a class="action" id="download" download><svg class="icon"><use href="#save"/></svg><span data-t="save"></span></a>
@@ -191,7 +205,7 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 </fieldset></section>
 <section class="panel options" aria-labelledby="optionsTitle"><div class="panelhead heading"><svg class="icon"><use href="#adjust"/></svg><h2 id="optionsTitle" data-t="settings"></h2></div>
 <div class="settings">
-<fieldset id="settingsFields"><label for="edge" data-t="edge"></label><div class="selectwrap"><select id="edge"><option value="original" data-t="originalSize">元サイズと同じ</option><option value="note-width" data-t="noteWidth">横幅620px（note用）</option><option value="240">240 px</option><option value="320">320 px</option><option value="480" selected>480 px</option><option value="640">640 px</option><option value="800">800 px</option><option value="960">960 px</option><option value="1280">1280 px</option></select></div>
+<fieldset id="settingsFields"><label for="edge" data-t="edge"></label><div class="selectwrap"><select id="edge"><option value="original" data-t="originalSize">元サイズと同じ</option><option value="note-width" data-t="noteWidth" selected>横幅620px（note用）</option><option value="240">240 px</option><option value="320">320 px</option><option value="480">480 px</option><option value="640">640 px</option><option value="800">800 px</option><option value="960">960 px</option><option value="1280">1280 px</option></select></div>
 <div class="two" style="margin-block:16px"><div><label for="fps" data-t="fps"></label><div class="selectwrap"><select id="fps"><option>5</option><option>8</option><option>10</option><option selected>12</option><option>15</option><option>20</option><option>25</option><option>30</option></select></div></div><div><label for="colors" data-t="colors"></label><div class="selectwrap"><select id="colors"><option>64</option><option>128</option><option selected>256</option></select></div></div></div>
 <div class="key-settings">
 <div class="switchrow"><label for="keyEnabled" data-t="keyEnabled"></label><input class="switch" type="checkbox" id="keyEnabled"></div>
@@ -204,20 +218,19 @@ button:disabled,select:disabled,input:disabled{cursor:default}
 <div class="switchrow"><label for="loop" data-t="loop"></label><input class="switch" type="checkbox" id="loop" checked></div>
 <div class="loopwait" id="waitField">
 <label for="waitFrames" data-t="waitLabel"></label>
-<div class="timebox"><input type="number" id="waitFrames" min="0" step="1" value="0" required aria-describedby="waitHint"><span class="unit" data-t="waitUnit"></span></div>
+<div class="timebox"><input type="number" id="waitFrames" min="0" step="1" value="24" required aria-describedby="waitHint"><span class="unit" data-t="waitUnit"></span></div>
 <p id="waitHint" class="subtle" aria-live="polite"></p>
 </div></fieldset>
 <div class="summary"><div class="row"><span data-t="size"></span><strong id="dimensions">—</strong></div><div class="row"><span data-t="frames"></span><strong id="frames">—</strong></div><div class="row" id="cycleRow"><span data-t="cycle"></span><strong id="cycleTime">—</strong></div></div>
-<div><button class="action primary" id="convert" disabled><svg class="icon"><use href="#strip"/></svg><span data-t="convert"></span></button><div id="progressBox" hidden><progress id="progress" value="0" max="100" data-label="progress"></progress><div class="row"><span id="counts" class="subtle"></span><button class="btn" id="cancel" data-t="cancel"></button></div></div></div>
+<div><button class="btn" id="qualityPreview" data-t="qualityPreview" aria-pressed="false" aria-describedby="qualityHint" disabled></button><p class="subtle" id="qualityHint" data-t="qualityHint"></p><button class="action primary" id="convert" disabled><svg class="icon"><use href="#strip"/></svg><span data-t="convert"></span></button><div id="progressBox" hidden><progress id="progress" value="0" max="100" data-label="progress"></progress><div class="row"><span id="counts" class="subtle"></span><button class="btn" id="cancel" data-t="cancel"></button></div></div></div>
 <p class="notice" id="message" role="status" aria-live="polite" hidden></p>
 </div></section>
 </div>
 <footer class="credits">
-<p>Loopcut v1.0.0 · © 2026 cityedge · <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer" data-t="appLicense">アプリ本体のMITライセンス</a></p>
+<p>Loopcut v1.1.0 · © 2026 cityedge · <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer" data-t="appLicense">アプリ本体のMITライセンス</a></p>
 <p lang="en">Graphics Interchange Format © CompuServe Incorporated. GIF is a service mark of CompuServe Incorporated.</p>
 <details><summary data-t="licenseSources">ライセンスとソース</summary>
 <p>gifenc 1.0.3 © 2017 Matt DesLauriers · <a href="https://github.com/mattdesl/gifenc/blob/27db5b982dba701ca440b55ea36fad3999040973/LICENSE.md" target="_blank" rel="noopener noreferrer">MIT</a> · <a href="https://github.com/mattdesl/gifenc/tree/27db5b982dba701ca440b55ea36fad3999040973/src" target="_blank" rel="noopener noreferrer" data-t="encoderSource">使用版のソース</a></p>
-<p><span data-t="quantLicense">PnnQuant.js 由来の減色処理のソースは MPL 2.0 で提供されます。</span> <a href="https://github.com/mattdesl/gifenc/blob/27db5b982dba701ca440b55ea36fad3999040973/src/pnnquant2.js" target="_blank" rel="noopener noreferrer" data-t="quantSource">該当ソース</a> · <a href="https://www.mozilla.org/en-US/MPL/2.0/" target="_blank" rel="noopener noreferrer">MPL 2.0</a></p>
 </details></footer></main>
 <script type="text/plain" id="workerSource">
 'use strict';
@@ -248,96 +261,6 @@ gif.js — Copyright (c) 2013-2018 Johan Nordberg
 gif-codec — Copyright (c) 2018 Giovanni Cappellotto
 */
 const modules = Object.create(null);
-modules['rgb-packing'] = (() => {
-function uint32_to_rgba(color) {
-  var a = (color >> 24) & 0xff;
-  var b = (color >> 16) & 0xff;
-  var g = (color >> 8) & 0xff;
-  var r = color & 0xff;
-  return [r, g, b, a];
-}
-
-function rgba_to_uint32(r, g, b, a) {
-  return (a << 24) | (b << 16) | (g << 8) | r;
-}
-
-function rgb888_to_rgb565(r, g, b) {
-  return ((r << 8) & 0xf800) | ((g << 2) & 0x03e0) | (b >> 3);
-}
-
-function rgba8888_to_rgba4444(r, g, b, a) {
-  return (r >> 4) | (g & 0xf0) | ((b & 0xf0) << 4) | ((a & 0xf0) << 8);
-}
-
-function rgb888_to_rgb444(r, g, b) {
-  return ((r >> 4) << 8) | (g & 0xf0) | (b >> 4);
-}
-
-// Alternative 565 ?
-// return ((r & 0xf8) << 8) + ((g & 0xfc) << 3) + (b >> 3);
-
-// Alternative 4444 ?
-// ((a & 0xf0) << 8) | ((r & 0xf0) << 4) | (g & 0xf0) | (b >> 4);
-
-return {uint32_to_rgba, rgba_to_uint32, rgb888_to_rgb565, rgba8888_to_rgba4444, rgb888_to_rgb444};
-})();
-modules['color'] = (() => {
-function rgb2y(r, g, b) {
-  return r * 0.29889531 + g * 0.58662247 + b * 0.11448223;
-}
-function rgb2i(r, g, b) {
-  return r * 0.59597799 - g * 0.2741761 - b * 0.32180189;
-}
-function rgb2q(r, g, b) {
-  return r * 0.21147017 - g * 0.52261711 + b * 0.31114694;
-}
-
-function colorDifferenceYIQSquared(yiqA, yiqB) {
-  const y = yiqA[0] - yiqB[0];
-  const i = yiqA[1] - yiqB[1];
-  const q = yiqA[2] - yiqB[2];
-  const a = alpha(yiqA) - alpha(yiqB);
-  return y * y * 0.5053 + i * i * 0.299 + q * q * 0.1957 + a * a;
-}
-
-function alpha(array) {
-  return array[3] != null ? array[3] : 0xff;
-}
-
-function colorDifferenceYIQ(yiqA, yiqB) {
-  return Math.sqrt(colorDifferenceYIQSquared(yiqA, yiqB));
-}
-
-function colorDifferenceRGBToYIQSquared(rgb1, rgb2) {
-  const [r1, g1, b1] = rgb1;
-  const [r2, g2, b2] = rgb2;
-  const y = rgb2y(r1, g1, b1) - rgb2y(r2, g2, b2),
-    i = rgb2i(r1, g1, b1) - rgb2i(r2, g2, b2),
-    q = rgb2q(r1, g1, b1) - rgb2q(r2, g2, b2);
-  const a = alpha(rgb1) - alpha(rgb2);
-  return y * y * 0.5053 + i * i * 0.299 + q * q * 0.1957 + a * a;
-}
-
-function colorDifferenceRGBToYIQ(rgb1, rgb2) {
-  return Math.sqrt(colorDifferenceRGBToYIQSquared(rgb1, rgb2));
-}
-
-function euclideanDistanceSquared(a, b) {
-  var sum = 0;
-  var n;
-  for (n = 0; n < a.length; n++) {
-    const dx = a[n] - b[n];
-    sum += dx * dx;
-  }
-  return sum;
-}
-
-function euclideanDistance(a, b) {
-  return Math.sqrt(euclideanDistanceSquared(a, b));
-}
-
-return {colorDifferenceYIQSquared, colorDifferenceYIQ, colorDifferenceRGBToYIQSquared, colorDifferenceRGBToYIQ, euclideanDistanceSquared, euclideanDistance};
-})();
 modules['stream'] = (() => {
 const defaultValue = function createStream(initialCapacity = 256) {
   let cursor = 0;
@@ -629,543 +552,11 @@ const defaultValue = lzwEncode;
 
 return {default: defaultValue};
 })();
-/* PnnQuant.js-derived quantizer: MPL-2.0. See the footer for the corresponding source and license. */
-modules['pnnquant2'] = (() => {
-// Modified from:
-// https://github.com/mcychan/PnnQuant.js/blob/master/src/pnnquant.js
-
-/* Fast pairwise nearest neighbor based algorithm for multilevel thresholding
-Copyright (C) 2004-2019 Mark Tyler and Dmitry Groshev
-Copyright (c) 2018-2021 Miller Cy Chan
-* error measure; time used is proportional to number of bins squared - WJ */
-
-const {
-  rgb888_to_rgb565,
-  rgb888_to_rgb444,
-  rgba8888_to_rgba4444,
-} = modules['rgb-packing'];
-
-function clamp(value, min, max) {
-  return value < min ? min : value > max ? max : value;
-}
-
-function sqr(value) {
-  return value * value;
-}
-
-function find_nn(bins, idx, hasAlpha) {
-  var nn = 0;
-  var err = 1e100;
-
-  const bin1 = bins[idx];
-  const n1 = bin1.cnt;
-  const wa = bin1.ac;
-  const wr = bin1.rc;
-  const wg = bin1.gc;
-  const wb = bin1.bc;
-  for (var i = bin1.fw; i != 0; i = bins[i].fw) {
-    const bin = bins[i];
-    const n2 = bin.cnt;
-    const nerr2 = (n1 * n2) / (n1 + n2);
-    if (nerr2 >= err) continue;
-
-    var nerr = 0;
-    if (hasAlpha) {
-      nerr += nerr2 * sqr(bin.ac - wa);
-      if (nerr >= err) continue;
-    }
-
-    nerr += nerr2 * sqr(bin.rc - wr);
-    if (nerr >= err) continue;
-
-    nerr += nerr2 * sqr(bin.gc - wg);
-    if (nerr >= err) continue;
-
-    nerr += nerr2 * sqr(bin.bc - wb);
-    if (nerr >= err) continue;
-    err = nerr;
-    nn = i;
-  }
-  bin1.err = err;
-  bin1.nn = nn;
-}
-
-function create_bin() {
-  return {
-    ac: 0,
-    rc: 0,
-    gc: 0,
-    bc: 0,
-    cnt: 0,
-    nn: 0,
-    fw: 0,
-    bk: 0,
-    tm: 0,
-    mtm: 0,
-    err: 0,
-  };
-}
-
-function bin_add_rgb(bin, r, g, b) {
-  bin.rc += r;
-  bin.gc += g;
-  bin.bc += b;
-  bin.cnt++;
-}
-
-function create_bin_list(data, format) {
-  const bincount = format === "rgb444" ? 4096 : 65536;
-  const bins = new Array(bincount);
-  const size = data.length;
-
-  /* Build histogram */
-  // Note: Instead of introducing branching/conditions
-  // within a very hot per-pixel iteration, we just duplicate the code
-  // for each new condition
-  if (format === "rgba4444") {
-    for (let i = 0; i < size; ++i) {
-      const color = data[i];
-      const a = (color >> 24) & 0xff;
-      const b = (color >> 16) & 0xff;
-      const g = (color >> 8) & 0xff;
-      const r = color & 0xff;
-
-      // reduce to rgb4444 16-bit uint
-      const index = rgba8888_to_rgba4444(r, g, b, a);
-      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
-      bin.rc += r;
-      bin.gc += g;
-      bin.bc += b;
-      bin.ac += a;
-      bin.cnt++;
-    }
-  } else if (format === "rgb444") {
-    for (let i = 0; i < size; ++i) {
-      const color = data[i];
-      const b = (color >> 16) & 0xff;
-      const g = (color >> 8) & 0xff;
-      const r = color & 0xff;
-
-      // reduce to rgb444 12-bit uint
-      const index = rgb888_to_rgb444(r, g, b);
-      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
-      bin.rc += r;
-      bin.gc += g;
-      bin.bc += b;
-      bin.cnt++;
-    }
-  } else {
-    for (let i = 0; i < size; ++i) {
-      const color = data[i];
-      const b = (color >> 16) & 0xff;
-      const g = (color >> 8) & 0xff;
-      const r = color & 0xff;
-
-      // reduce to rgb565 16-bit uint
-      const index = rgb888_to_rgb565(r, g, b);
-      let bin = index in bins ? bins[index] : (bins[index] = create_bin());
-      bin.rc += r;
-      bin.gc += g;
-      bin.bc += b;
-      bin.cnt++;
-    }
-  }
-  return bins;
-}
-
-const defaultValue = function quantize(rgba, maxColors, opts = {}) {
-  const {
-    format = "rgb565",
-    clearAlpha = true,
-    clearAlphaColor = 0x00,
-    clearAlphaThreshold = 0,
-    oneBitAlpha = false,
-  } = opts;
-
-  if (!rgba || !rgba.buffer) {
-    throw new Error("quantize() expected RGBA Uint8Array data");
-  }
-  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
-    throw new Error("quantize() expected RGBA Uint8Array data");
-  }
-
-  const data = new Uint32Array(rgba.buffer);
-
-  let useSqrt = opts.useSqrt !== false;
-
-  // format can be:
-  // rgb565 (default)
-  // rgb444
-  // rgba4444
-
-  const hasAlpha = format === "rgba4444";
-  const bins = create_bin_list(data, format);
-  const bincount = bins.length;
-  const bincountMinusOne = bincount - 1;
-  const heap = new Uint32Array(bincount + 1);
-
-  /* Cluster nonempty bins at one end of array */
-  var maxbins = 0;
-  for (var i = 0; i < bincount; ++i) {
-    const bin = bins[i];
-    if (bin != null) {
-      var d = 1.0 / bin.cnt;
-      if (hasAlpha) bin.ac *= d;
-      bin.rc *= d;
-      bin.gc *= d;
-      bin.bc *= d;
-      bins[maxbins++] = bin;
-    }
-  }
-
-  if (sqr(maxColors) / maxbins < 0.022) {
-    useSqrt = false;
-  }
-
-  var i = 0;
-  for (; i < maxbins - 1; ++i) {
-    bins[i].fw = i + 1;
-    bins[i + 1].bk = i;
-    if (useSqrt) bins[i].cnt = Math.sqrt(bins[i].cnt);
-  }
-  if (useSqrt) bins[i].cnt = Math.sqrt(bins[i].cnt);
-
-  var h, l, l2;
-  /* Initialize nearest neighbors and build heap of them */
-  for (i = 0; i < maxbins; ++i) {
-    find_nn(bins, i, false);
-    /* Push slot on heap */
-    var err = bins[i].err;
-    for (l = ++heap[0]; l > 1; l = l2) {
-      l2 = l >> 1;
-      if (bins[(h = heap[l2])].err <= err) break;
-      heap[l] = h;
-    }
-    heap[l] = i;
-  }
-
-  /* Merge bins which increase error the least */
-  var extbins = maxbins - maxColors;
-  for (i = 0; i < extbins; ) {
-    var tb;
-    /* Use heap to find which bins to merge */
-    for (;;) {
-      var b1 = heap[1];
-      tb = bins[b1]; /* One with least error */
-      /* Is stored error up to date? */
-      if (tb.tm >= tb.mtm && bins[tb.nn].mtm <= tb.tm) break;
-      if (tb.mtm == bincountMinusOne)
-        /* Deleted node */ b1 = heap[1] = heap[heap[0]--];
-      /* Too old error value */ else {
-        find_nn(bins, b1, false);
-        tb.tm = i;
-      }
-      /* Push slot down */
-      var err = bins[b1].err;
-      for (l = 1; (l2 = l + l) <= heap[0]; l = l2) {
-        if (l2 < heap[0] && bins[heap[l2]].err > bins[heap[l2 + 1]].err) l2++;
-        if (err <= bins[(h = heap[l2])].err) break;
-        heap[l] = h;
-      }
-      heap[l] = b1;
-    }
-
-    /* Do a merge */
-    var nb = bins[tb.nn];
-    var n1 = tb.cnt;
-    var n2 = nb.cnt;
-    var d = 1.0 / (n1 + n2);
-    if (hasAlpha) tb.ac = d * (n1 * tb.ac + n2 * nb.ac);
-    tb.rc = d * (n1 * tb.rc + n2 * nb.rc);
-    tb.gc = d * (n1 * tb.gc + n2 * nb.gc);
-    tb.bc = d * (n1 * tb.bc + n2 * nb.bc);
-    tb.cnt += nb.cnt;
-    tb.mtm = ++i;
-
-    /* Unchain deleted bin */
-    bins[nb.bk].fw = nb.fw;
-    bins[nb.fw].bk = nb.bk;
-    nb.mtm = bincountMinusOne;
-  }
-
-  // let palette = new Uint32Array(maxColors);
-  let palette = [];
-
-  /* Fill palette */
-  var k = 0;
-  for (i = 0; ; ++k) {
-    let r = clamp(Math.round(bins[i].rc), 0, 0xff);
-    let g = clamp(Math.round(bins[i].gc), 0, 0xff);
-    let b = clamp(Math.round(bins[i].bc), 0, 0xff);
-
-    let a = 0xff;
-    if (hasAlpha) {
-      a = clamp(Math.round(bins[i].ac), 0, 0xff);
-      if (oneBitAlpha) {
-        const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
-        a = a <= threshold ? 0x00 : 0xff;
-      }
-      if (clearAlpha && a <= clearAlphaThreshold) {
-        r = g = b = clearAlphaColor;
-        a = 0x00;
-      }
-    }
-
-    const color = hasAlpha ? [r, g, b, a] : [r, g, b];
-    const exists = existsInPalette(palette, color);
-    if (!exists) palette.push(color);
-    if ((i = bins[i].fw) == 0) break;
-  }
-
-  return palette;
-}
-
-function existsInPalette(palette, color) {
-  for (let i = 0; i < palette.length; i++) {
-    const p = palette[i];
-    let matchesRGB =
-      p[0] === color[0] && p[1] === color[1] && p[2] === color[2];
-    let matchesAlpha =
-      p.length >= 4 && color.length >= 4 ? p[3] === color[3] : true;
-    if (matchesRGB && matchesAlpha) return true;
-  }
-  return false;
-}
-
-// TODO: Further 'clean' palette by merging nearly-identical colors?
-
-return {default: defaultValue};
-})();
-modules['palettize'] = (() => {
-const {
-  rgb888_to_rgb444,
-  rgb888_to_rgb565,
-  rgba8888_to_rgba4444,
-} = modules['rgb-packing'];
-
-const { euclideanDistanceSquared } = modules['color'];
-
-function roundStep(byte, step) {
-  return step > 1 ? Math.round(byte / step) * step : byte;
-}
-
-function prequantize(
-  rgba,
-  { roundRGB = 5, roundAlpha = 10, oneBitAlpha = null } = {},
-) {
-  const data = new Uint32Array(rgba.buffer);
-  for (let i = 0; i < data.length; i++) {
-    const color = data[i];
-    let a = (color >> 24) & 0xff;
-    let b = (color >> 16) & 0xff;
-    let g = (color >> 8) & 0xff;
-    let r = color & 0xff;
-
-    a = roundStep(a, roundAlpha);
-    if (oneBitAlpha) {
-      const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
-      a = a <= threshold ? 0x00 : 0xff;
-    }
-    r = roundStep(r, roundRGB);
-    g = roundStep(g, roundRGB);
-    b = roundStep(b, roundRGB);
-
-    data[i] = (a << 24) | (b << 16) | (g << 8) | (r << 0);
-  }
-}
-
-function applyPalette(rgba, palette, format = "rgb565") {
-  if (!rgba || !rgba.buffer) {
-    throw new Error("quantize() expected RGBA Uint8Array data");
-  }
-  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
-    throw new Error("quantize() expected RGBA Uint8Array data");
-  }
-  if (palette.length > 256) {
-    throw new Error("applyPalette() only works with 256 colors or less");
-  }
-
-  const data = new Uint32Array(rgba.buffer);
-  const length = data.length;
-  const bincount = format === "rgb444" ? 4096 : 65536;
-  const index = new Uint8Array(length);
-  const cache = new Array(bincount);
-  const hasAlpha = format === "rgba4444";
-
-  // Some duplicate code below due to very hot code path
-  // Introducing branching/conditions shows some significant impact
-  if (format === "rgba4444") {
-    for (let i = 0; i < length; i++) {
-      const color = data[i];
-      const a = (color >> 24) & 0xff;
-      const b = (color >> 16) & 0xff;
-      const g = (color >> 8) & 0xff;
-      const r = color & 0xff;
-      const key = rgba8888_to_rgba4444(r, g, b, a);
-      const idx =
-        key in cache
-          ? cache[key]
-          : (cache[key] = nearestColorIndexRGBA(r, g, b, a, palette));
-      index[i] = idx;
-    }
-  } else {
-    const rgb888_to_key =
-      format === "rgb444" ? rgb888_to_rgb444 : rgb888_to_rgb565;
-    for (let i = 0; i < length; i++) {
-      const color = data[i];
-      const b = (color >> 16) & 0xff;
-      const g = (color >> 8) & 0xff;
-      const r = color & 0xff;
-      const key = rgb888_to_key(r, g, b);
-      const idx =
-        key in cache
-          ? cache[key]
-          : (cache[key] = nearestColorIndexRGB(r, g, b, palette));
-      index[i] = idx;
-    }
-  }
-
-  return index;
-}
-
-function nearestColorIndexRGBA(r, g, b, a, palette) {
-  let k = 0;
-  let mindist = 1e100;
-  for (let i = 0; i < palette.length; i++) {
-    const px2 = palette[i];
-    const a2 = px2[3];
-    let curdist = sqr(a2 - a);
-    if (curdist > mindist) continue;
-    const r2 = px2[0];
-    curdist += sqr(r2 - r);
-    if (curdist > mindist) continue;
-    const g2 = px2[1];
-    curdist += sqr(g2 - g);
-    if (curdist > mindist) continue;
-    const b2 = px2[2];
-    curdist += sqr(b2 - b);
-    if (curdist > mindist) continue;
-    mindist = curdist;
-    k = i;
-  }
-  return k;
-}
-
-function nearestColorIndexRGB(r, g, b, palette) {
-  let k = 0;
-  let mindist = 1e100;
-  for (let i = 0; i < palette.length; i++) {
-    const px2 = palette[i];
-    const r2 = px2[0];
-    let curdist = sqr(r2 - r);
-    if (curdist > mindist) continue;
-    const g2 = px2[1];
-    curdist += sqr(g2 - g);
-    if (curdist > mindist) continue;
-    const b2 = px2[2];
-    curdist += sqr(b2 - b);
-    if (curdist > mindist) continue;
-    mindist = curdist;
-    k = i;
-  }
-  return k;
-}
-
-function snapColorsToPalette(palette, knownColors, threshold = 5) {
-  if (!palette.length || !knownColors.length) return;
-
-  const paletteRGB = palette.map((p) => p.slice(0, 3));
-  const thresholdSq = threshold * threshold;
-  const dim = palette[0].length;
-  for (let i = 0; i < knownColors.length; i++) {
-    let color = knownColors[i];
-    if (color.length < dim) {
-      // palette is RGBA, known is RGB
-      color = [color[0], color[1], color[2], 0xff];
-    } else if (color.length > dim) {
-      // palette is RGB, known is RGBA
-      color = color.slice(0, 3);
-    } else {
-      // make sure we always copy known colors
-      color = color.slice();
-    }
-    const r = nearestColorIndexWithDistance(
-      paletteRGB,
-      color.slice(0, 3),
-      euclideanDistanceSquared,
-    );
-    const idx = r[0];
-    const distanceSq = r[1];
-    if (distanceSq > 0 && distanceSq <= thresholdSq) {
-      palette[idx] = color;
-    }
-  }
-}
-
-function sqr(a) {
-  return a * a;
-}
-
-function nearestColorIndex(
-  colors,
-  pixel,
-  distanceFn = euclideanDistanceSquared,
-) {
-  let minDist = Infinity;
-  let minDistIndex = -1;
-  for (let j = 0; j < colors.length; j++) {
-    const paletteColor = colors[j];
-    const dist = distanceFn(pixel, paletteColor);
-    if (dist < minDist) {
-      minDist = dist;
-      minDistIndex = j;
-    }
-  }
-  return minDistIndex;
-}
-
-function nearestColorIndexWithDistance(
-  colors,
-  pixel,
-  distanceFn = euclideanDistanceSquared,
-) {
-  let minDist = Infinity;
-  let minDistIndex = -1;
-  for (let j = 0; j < colors.length; j++) {
-    const paletteColor = colors[j];
-    const dist = distanceFn(pixel, paletteColor);
-    if (dist < minDist) {
-      minDist = dist;
-      minDistIndex = j;
-    }
-  }
-  return [minDistIndex, minDist];
-}
-
-function nearestColor(
-  colors,
-  pixel,
-  distanceFn = euclideanDistanceSquared,
-) {
-  return colors[nearestColorIndex(colors, pixel, distanceFn)];
-}
-
-return {prequantize, applyPalette, snapColorsToPalette, nearestColorIndex, nearestColorIndexWithDistance, nearestColor};
-})();
 modules['index'] = (() => {
 const constants = modules['constants'].default;
 const lzwEncode = modules['lzwEncode'].default;
 const createStream = modules['stream'].default;
-const quantize = modules['pnnquant2'].default;
-
-const {
-  prequantize,
-  applyPalette,
-  nearestColorIndex,
-  nearestColor,
-  nearestColorIndexWithDistance,
-  snapColorsToPalette,
-} = modules['palettize'];
+// Loopcut retains only the GIF writer; quantization is implemented by the app.
 
 function GIFEncoder(opt = {}) {
   const { initialCapacity = 4096, auto = true } = opt;
@@ -1439,7 +830,7 @@ function colorTableSize(length) {
 
 const defaultValue = GIFEncoder;
 
-return {GIFEncoder, quantize, prequantize, applyPalette, nearestColorIndex, nearestColor, nearestColorIndexWithDistance, snapColorsToPalette, default: defaultValue};
+return {GIFEncoder, default: defaultValue};
 })();
 // Match RGB before palette quantization so near colors can remain opaque at zero tolerance.
 function applyColorKey(pixels, key) {
@@ -1456,52 +847,123 @@ function applyColorKey(pixels, key) {
   return opaque;
 }
 
-// Each reply contains one compressed frame. Only one raw frame is in flight.
-const {GIFEncoder, quantize, applyPalette} = modules['index'];
-function sampleForPalette(rgba) {
-  const pixels = new Uint32Array(rgba.buffer);
-  const limit = 8192;
-  if (pixels.length <= limit) return rgba;
-  // Deterministic stratified sampling avoids scanning a single repeated column.
-  const sampled = new Uint32Array(limit);
-  const stride = pixels.length / limit;
-  let seed = 1831565813;
-  for (let i = 0; i < limit; i++) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    sampled[i] = pixels[Math.floor((i + seed / 4294967296) * stride)];
-  }
-  return new Uint8Array(sampled.buffer);
+// Loopcut native quantizer, MIT. Weighted variance splitting and one refinement
+// pass in Oklab. Full 24-bit RGB keys: no RGB565 buckets in either stage.
+// Oklab equations: https://bottosson.github.io/posts/oklab/ (public-domain formula implementation).
+const nativeLinear = Float64Array.from({length:256}, (_,i) => {
+  const x=i/255; return x<=0.04045 ? x/12.92 : ((x+0.055)/1.055)**2.4;
+});
+function nativeLab(r,g,b) {
+  r=nativeLinear[r]; g=nativeLinear[g]; b=nativeLinear[b];
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b);
+  const m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b);
+  const s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,
+    1.9779984951*l-2.428592205*m+.4505937099*s,
+    .0259040371*l+.7827717662*m-.808675766*s];
 }
-function indexFrame(pixels, colors, key) {
-  if (!key) {
-    const palette = quantize(sampleForPalette(pixels), colors);
-    return {palette, indexed:applyPalette(pixels, palette)};
+function nativeSamples(pixels) {
+  const count=pixels.length/4, limit=Math.min(count,32768), stride=count/limit;
+  const histogram=new Map(); let seed=1831565813;
+  for(let i=0;i<limit;i++) {
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const index=stride===1?i:Math.floor((i+seed/4294967296)*stride), p=index*4;
+    if(!pixels[p+3])continue;
+    const r=pixels[p],g=pixels[p+1],b=pixels[p+2], key=(r<<16)|(g<<8)|b;
+    const old=histogram.get(key);
+    if(old)old.weight++;
+    else histogram.set(key,{rgb:[r,g,b],lab:nativeLab(r,g,b),weight:1});
   }
-  const count = applyColorKey(pixels, key);
-  const indexed = new Uint8Array(pixels.length / 4);
-  const transparentColor = [0, 0, 0];
-  if (!count) return {palette:[transparentColor], indexed};
-  // Build the palette from visible pixels only. Index zero is reserved in every frame.
-  let visible = pixels;
-  if (count < indexed.length) {
-    const source = new Uint32Array(pixels.buffer);
-    const compact = new Uint32Array(count);
-    for (let i = 0, j = 0; i < source.length; i++) {
-      if (pixels[4 * i + 3]) compact[j++] = source[i];
+  // Sparse opaque pixels can fall between stratified samples.
+  if(!histogram.size)for(let p=0;p<pixels.length;p+=4)if(pixels[p+3]) {
+    const rgb=Array.from(pixels.subarray(p,p+3));
+    histogram.set(0,{rgb,lab:nativeLab(...rgb),weight:1}); break;
+  }
+  return [...histogram.values()];
+}
+function nativeBox(points) {
+  const sums=[0,0,0], squares=[0,0,0]; let weight=0;
+  for(const p of points) {
+    weight+=p.weight;
+    for(let a=0;a<3;a++){sums[a]+=p.lab[a]*p.weight;squares[a]+=p.lab[a]**2*p.weight;}
+  }
+  const errors=squares.map((v,a)=>Math.max(0,v-sums[a]**2/weight));
+  const axis=errors.indexOf(Math.max(...errors));
+  return {points,weight,axis,score:points.length>1?errors.reduce((a,b)=>a+b,0):0};
+}
+function nativeMean(points) {
+  let weight=0; const sum=[0,0,0];
+  for(const p of points){weight+=p.weight;for(let a=0;a<3;a++)sum[a]+=p.rgb[a]*p.weight;}
+  return sum.map(v=>Math.max(0,Math.min(255,Math.round(v/weight))));
+}
+function nativeTree(palette) {
+  const points=palette.map((rgb,index)=>({lab:nativeLab(...rgb),index}));
+  function build(list,depth) {
+    if(!list.length)return null;
+    const axis=depth%3;list.sort((a,b)=>a.lab[axis]-b.lab[axis]||a.index-b.index);
+    const mid=list.length>>1;
+    return {...list[mid],axis,left:build(list.slice(0,mid),depth+1),right:build(list.slice(mid+1),depth+1)};
+  }
+  return build(points,0);
+}
+function nativeNearest(lab,tree) {
+  let best=0,distance=Infinity;
+  function visit(node) {
+    if(!node)return;
+    const d=(lab[0]-node.lab[0])**2+(lab[1]-node.lab[1])**2+(lab[2]-node.lab[2])**2;
+    if(d<distance||(d===distance&&node.index<best)){distance=d;best=node.index;}
+    const delta=lab[node.axis]-node.lab[node.axis];
+    visit(delta<0?node.left:node.right);
+    if(delta*delta<=distance)visit(delta<0?node.right:node.left);
+  }
+  visit(tree); return best;
+}
+function nativePalette(points,maxColors) {
+  if(!points.length)return [[0,0,0]];
+  if(points.length<=maxColors)return points.map(p=>p.rgb);
+  const boxes=[nativeBox(points)];
+  while(boxes.length<maxColors) {
+    let at=0;for(let i=1;i<boxes.length;i++)if(boxes[i].score>boxes[at].score)at=i;
+    const box=boxes[at];if(!box.score)break;
+    const {axis}=box;
+    box.points.sort((a,b)=>a.lab[axis]-b.lab[axis]);
+    let total=0,cut=1;
+    for(let i=0;i<box.points.length-1;i++){total+=box.points[i].weight;cut=i+1;if(total>=box.weight/2)break;}
+    boxes[at]=nativeBox(box.points.slice(0,cut));boxes.push(nativeBox(box.points.slice(cut)));
+  }
+  let palette=boxes.map(box=>nativeMean(box.points));
+  const tree=nativeTree(palette), groups=palette.map(()=>[]);
+  for(const p of points)groups[nativeNearest(p.lab,tree)].push(p);
+  palette=groups.map((group,i)=>group.length?nativeMean(group):palette[i]);
+  return [...new Map(palette.map(rgb=>[rgb.join(','),rgb])).values()];
+}
+function nativeIndexFrame(pixels,colors,transparent) {
+  const visiblePalette=nativePalette(nativeSamples(pixels),colors-(transparent?1:0));
+  const tree=nativeTree(visiblePalette), cache=new Map(), indexed=new Uint8Array(pixels.length/4);
+  const offset=transparent?1:0;
+  for(let p=0,i=0;p<pixels.length;p+=4,i++) {
+    if(transparent&&!pixels[p+3])continue;
+    const r=pixels[p],g=pixels[p+1],b=pixels[p+2],key=(r<<16)|(g<<8)|b;
+    let index=cache.get(key);
+    if(index===undefined) {
+      index=nativeNearest(nativeLab(r,g,b),tree);
+      if(cache.size>=65536)cache.clear(); // Bound per-frame memory, including 4K.
+      cache.set(key,index);
     }
-    visible = new Uint8Array(compact.buffer);
+    indexed[i]=index+offset;
   }
-  const palette = quantize(sampleForPalette(visible), colors - 1);
-  const mapped = applyPalette(visible, palette);
-  for (let i = 0, j = 0; i < indexed.length; i++) {
-    if (pixels[4 * i + 3]) indexed[i] = mapped[j++] + 1;
-  }
-  return {palette:[transparentColor, ...palette], indexed};
+  return {palette:transparent?[[0,0,0],...visiblePalette]:visiblePalette,indexed};
 }
+
+// Each reply contains one compressed frame. Only one raw frame is in flight.
+// Preview and export share the same high-precision quantizer and GIF writer.
+const {GIFEncoder} = modules['index'];
 self.onmessage = ({data}) => {
   try {
     const {rgba,w,h,colors,repeat,delay,first,last,key} = data;
-    const {palette,indexed} = indexFrame(new Uint8Array(rgba),colors,key);
+    const pixels=new Uint8Array(rgba);
+    if(key)applyColorKey(pixels,key);
+    const {palette,indexed}=nativeIndexFrame(pixels,colors,!!key);
     const encoder = GIFEncoder({auto:false});
     if (first) encoder.writeHeader();
     encoder.writeFrame(indexed,w,h,{palette,first,repeat,delay,transparent:!!key,transparentIndex:0,dispose:key ? 2 : 0});
@@ -1513,6 +975,83 @@ self.onmessage = ({data}) => {
 
 </script>
 <script>
+'use strict';
+// The app's GIF writer emits full-canvas frames with local palettes after the
+// first frame. Reuse those compressed bytes as standalone still GIFs. This is
+// intentionally for our own encoder output, not an arbitrary GIF decoder.
+function standaloneGifFrame(chunk,first,last,width,height,delay) {
+  const header=new Uint8Array([71,73,70,56,57,97,width&255,width>>8,height&255,height>>8,0x70,0,0]);
+  return {blob:new Blob([...(first?[]:[header]),chunk,...(last?[]:[new Uint8Array([0x3b])])],{type:'image/gif'}),delay};
+}
+
+// Decode only the current/next frame, rather than retaining a video's worth of
+// RGBA bitmaps. Compressed frame blobs remain available for head/end navigation.
+class GifFramePlayer {
+  constructor(target,frames,loop,onchange,onerror) {
+    this.target=target;this.frames=frames;this.loop=loop;
+    this.onchange=onchange;this.onerror=onerror;
+    this.index=0;this.playing=false;this.ended=false;this.disposed=false;
+    this.remaining=frames[0].delay;this.timer=0;this.generation=0;this.cache=new Map();
+  }
+  prepare(index) {
+    if(this.cache.has(index))return this.cache.get(index).ready;
+    const url=URL.createObjectURL(this.frames[index].blob),image=new Image();image.src=url;
+    const entry={url,image,ready:image.decode().then(()=>url)};
+    // Prefetch may be abandoned after a seek/dispose; always handle its rejection.
+    entry.ready.catch(()=>{});this.cache.set(index,entry);return entry.ready;
+  }
+  prune(index) {
+    const next=index+1<this.frames.length?index+1:(this.loop?0:index);
+    for(const [key,entry] of this.cache)if(key!==index&&key!==next){URL.revokeObjectURL(entry.url);this.cache.delete(key);}
+    this.prepare(next).catch(()=>{});
+  }
+  async show(index,generation,continuePlaying,duration=this.frames[index].delay) {
+    try {
+      const url=await this.prepare(index);
+      if(this.disposed||generation!==this.generation)return;
+      this.index=index;this.remaining=duration;this.target.src=url;this.prune(index);this.onchange();
+      if(continuePlaying&&this.playing){
+        this.deadline=performance.now()+this.remaining;
+        this.timer=setTimeout(()=>{
+          this.timer=0;
+          if(this.disposed||generation!==this.generation||!this.playing)return;
+          if(this.index===this.frames.length-1&&!this.loop){
+            this.playing=false;this.ended=true;this.onchange();return;
+          }
+          const next=(this.index+1)%this.frames.length;
+          this.remaining=1;this.show(next,generation,true);
+        },this.remaining);
+      }
+    } catch(error) {
+      if(this.disposed||generation!==this.generation)return;
+      this.pause();this.onerror(error);
+    }
+  }
+  play() {
+    if(this.disposed||this.playing)return;
+    if(this.ended){this.index=0;this.remaining=this.frames[0].delay;this.ended=false;}
+    this.playing=true;const generation=++this.generation;this.onchange();
+    this.show(this.index,generation,true,this.remaining);
+  }
+  pause() {
+    if(this.timer)this.remaining=Math.max(1,this.deadline-performance.now());
+    clearTimeout(this.timer);this.timer=0;this.playing=false;this.generation++;this.onchange();
+  }
+  seek(index) {
+    if(this.disposed)return;
+    this.pause();this.ended=index===this.frames.length-1;
+    this.index=index;
+    this.remaining=this.frames[index].delay;
+    this.show(index,++this.generation,false);
+  }
+  dispose() {
+    this.pause();this.disposed=true;
+    this.target.removeAttribute('src');
+    for(const entry of this.cache.values())URL.revokeObjectURL(entry.url);
+    this.cache.clear();this.frames=[];
+  }
+}
+
 'use strict';
 // Match RGB before palette quantization so near colors can remain opaque at zero tolerance.
 function applyColorKey(pixels, key) {
@@ -1532,9 +1071,15 @@ function applyColorKey(pixels, key) {
 const $ = id => document.getElementById(id);
 const copy = {
   ja: {
+    navigation:'再生操作', navFirst:'先頭へ', navPlay:'再生', navPause:'一時停止', navLast:'末尾へ',
+    playbackError:'プレビューを再生できませんでした。GIFは保存できます。',
+    exportTime:s => '変換 ' + s + ' 秒', qualityPreview:'画質プレビュー', qualityTab:'画質',
+    qualityHint:'先頭・中央・末尾の最大3コマを、0.5秒ごとに表示します。サイズ・色数・透過を反映します。',
+    qualityDetail:times => '画質確認：' + times + ' 秒のコマを順に表示。動き・待ち時間・容量は完成GIFで確認してください。',
+    previewProgress:'画質プレビューを作成中', previewError:'画質プレビューを作成できませんでした。出力サイズを小さくして再度お試しください。',
+    previewCanceled:'画質プレビューの作成を中止しました。',
     appLicense:'アプリ本体のMITライセンス',
-    licenseSources:'ライセンスとソース', encoderSource:'使用版のソース', quantSource:'該当ソース',
-    quantLicense:'PnnQuant.js 由来の減色処理のソースは MPL 2.0 で提供されます。',
+    licenseSources:'ライセンスとソース', encoderSource:'使用版のソース',
     intro:'動画から好きな区間を切り出して、アニメーションGIFに。',
     preview:'プレビュー', source:'元動画', drop:'MP4をここにドロップ', local:'動画はこの端末内で処理します。',
     pick:'MP4を選ぶ', replace:'動画を変更', ready:'GIFができました', save:'GIFを保存', fileSize:'ファイルサイズ', byteUnit:'バイト',
@@ -1558,9 +1103,15 @@ const copy = {
     playError:'区間を再生できませんでした。元動画の再生ボタンでも確認できます。'
   },
   en: {
+    navigation:'Playback controls', navFirst:'Go to start', navPlay:'Play', navPause:'Pause', navLast:'Go to end',
+    playbackError:'Could not play the preview. You can still save the GIF.',
+    exportTime:s => 'Encoded in ' + s + ' s', qualityPreview:'Preview quality', qualityTab:'Quality',
+    qualityHint:'Preview up to three frames from the start, middle and end, switching every 0.5 s. Uses your size, color count and transparency settings.',
+    qualityDetail:times => 'Quality sample: frames at ' + times + ' s. Check motion, loop pause and file size in the finished GIF.',
+    previewProgress:'Creating quality preview', previewError:'Could not create the quality preview. Try a smaller output size.',
+    previewCanceled:'Quality preview canceled.',
     appLicense:'MIT license for the application code',
-    licenseSources:'Licenses and source', encoderSource:'Source for this build', quantSource:'Quantizer source',
-    quantLicense:'The source of the PnnQuant.js-derived quantizer is available under MPL 2.0.',
+    licenseSources:'Licenses and source', encoderSource:'Source for this build',
     intro:'Turn a moment from your video into an animated GIF.',
     preview:'Preview', source:'Source', drop:'Drop an MP4 here', local:'Your video stays on this device.',
     pick:'Choose MP4', replace:'Change video', ready:'Your GIF is ready', save:'Save GIF', fileSize:'File size', byteUnit:'bytes',
@@ -1589,6 +1140,7 @@ try { if(localStorage.getItem('loopcut.language') === 'en') language = 'en'; } c
 const t = key => copy[language][key];
 const video = $('video');
 let media = null, sourceUrl = '', loadController = null, job = null, output = null;
+let qualityOutput=null;
 let notice = null, view = 'source', clipPlaying = false, clipStop = 0;
 const num = id => $(id).valueAsNumber;
 const fmt = n => Number(n.toFixed(3)).toString();
@@ -1627,6 +1179,10 @@ function limits() {
 function frameTicks(clip, i) {
   return Math.round((i + 1) * clip.ticks / clip.frames) - Math.round(i * clip.ticks / clip.frames);
 }
+function qualityFrameIndices(clip) {
+  return [...new Set([0,Math.floor((clip.frames-1)/2),clip.frames-1])];
+}
+function frameTime(clip,i) { return clip.start+clip.duration*i/clip.frames; }
 function loopWait(clip) {
   const fps = Number($('fps').value);
   const lastTicks = clip ? frameTicks(clip, clip.frames - 1) : Math.ceil(100 / fps);
@@ -1645,8 +1201,31 @@ function displayNotice() {
   p.classList.toggle('error', !!n?.error);
 }
 function message(key, error = false) { notice = key ? {key, error} : null; displayNotice(); }
+function currentPlayer(){return view==='gif'?output?.player:view==='quality'?qualityOutput?.player:null;}
+function renderNavigation(){
+  const player=currentPlayer(),source=view==='source'&&!!media;
+  const enabled=!job&&(source||!!player);
+  const playing=source?!video.paused:!!player?.playing;
+  for(const [id,key] of [['navFirst','navFirst'],['navToggle',playing?'navPause':'navPlay'],['navLast','navLast']]){
+    $(id).disabled=!enabled;$(id).setAttribute('aria-label',t(key));$(id).title=t(key);
+  }
+  $('navToggleIcon').setAttribute('href',playing?'#pause-icon':'#play-icon');
+  $('navToggle').setAttribute('aria-pressed',String(playing));
+}
 function render() {
+  // Stop hidden views, preserving their position for later manual resumption.
+  if(view!=='gif'&&output?.player.playing)output.player.pause();
+  if(view!=='quality'&&qualityOutput?.player.playing)qualityOutput.player.pause();
+  if(view!=='source'&&!video.paused)stopClip();
   const s = limits(), working = !!job;
+  $('qualityPreview').disabled=!s||(working&&!job.previewOnly);
+  $('qualityPreview').setAttribute('aria-pressed',String(view==='quality'||!!(job?.previewOnly&&!job.controller.signal.aborted)));
+  $('qualityTab').disabled=!qualityOutput||working;
+  $('qualityTab').setAttribute('aria-pressed',String(view==='quality'));
+  $('qualityGif').hidden=view!=='quality';
+  $('qualityGif').classList.toggle('checker',$('keyEnabled').checked);
+  $('qualityInfo').hidden=view!=='quality'||!qualityOutput;
+  if(qualityOutput)$('qualityInfo').textContent=t('qualityDetail')(qualityOutput.times.map(fmt).join(' → '));
   const wait = loopWait(s), looping = $('loop').checked;
   $('waitField').hidden = !looping;
   $('waitFrames').disabled = !looping;
@@ -1665,6 +1244,7 @@ function render() {
   $('playClip').textContent = t(clipPlaying ? 'stopClip' : 'playClip');
   $('progressBox').hidden = !working;
   if (job) {
+    $('progress').setAttribute('aria-label',t(job.previewOnly?'previewProgress':'progress'));
     $('progress').value = 100 * job.done / job.count;
     $('counts').textContent = job.done ? job.done + ' / ' + job.count + ' ' + t('processing') : t('reading');
   }
@@ -1697,6 +1277,7 @@ function render() {
   $('gifTab').disabled = !output || working;
   $('result').hidden = !output;
   if (output) {
+    $('outputTime').textContent=t('exportTime')((output.elapsed/1000).toFixed(2));
     $('outputInfo').textContent = output.w + ' × ' + output.h + ' · ' + fmt(output.duration) + ' s';
     $('gifSize').textContent = formatGifSize(output.blob.size);
     $('gifBytes').textContent = output.blob.size.toLocaleString(language) + ' ' + t('byteUnit');
@@ -1712,6 +1293,7 @@ function render() {
   $('band').style.width = Math.max(0, right - left) * 100 + '%';
   $('inRange').style.zIndex = left > 0.98 ? '2' : '0';
   displayNotice();
+  renderNavigation();
 }
 function localize() {
   document.documentElement.lang = language;
@@ -1730,10 +1312,17 @@ for (const code of ['ja','en']) $(code).onclick = () => {
 };
 for (const opt of $('fps').options) { const v = opt.value; opt.value = v; opt.textContent = v + ' fps'; }
 function clearResult() {
-  if (output) URL.revokeObjectURL(output.url);
+  output?.player.dispose();
+  if(output)URL.revokeObjectURL(output.url);
   output = null;
   if (view === 'gif') view = 'source';
   $('gif').removeAttribute('src'); $('download').removeAttribute('href');
+}
+function clearQuality() {
+  qualityOutput?.player.dispose();
+  if(qualityOutput)URL.revokeObjectURL(qualityOutput.url);
+  qualityOutput=null;$('qualityGif').removeAttribute('src');
+  if(view==='quality')view='source';
 }
 function stopClip(pause = true) {
   cancelAnimationFrame(clipStop);
@@ -1741,14 +1330,11 @@ function stopClip(pause = true) {
   if (pause) video.pause();
   $('playClip').textContent = t('playClip');
 }
-function edited(event) {
-  if (clipPlaying) stopClip();
-  clearResult(); message(null);
-  if (!$('keyEnabled').checked) view = 'source';
+function edited() {
+  stopClip();
+  clearResult(); clearQuality(); message(null);
+  view = 'source';
   if (media) {
-    if (!frameSize()) view = 'source';
-    else if (['keyColor','tolerance'].includes(event?.target.id)) { stopClip(); view = 'mask'; }
-    if (view === 'mask' || view === 'pick') drawKeyFrame();
     if (Number.isFinite(num('from'))) $('inRange').value = num('from');
     if (Number.isFinite(num('to'))) $('outRange').value = num('to');
   }
@@ -1784,7 +1370,10 @@ function showKeyView(next) {
 }
 $('keyTab').onclick = () => showKeyView('mask');
 $('eyedropper').onclick = () => showKeyView(view === 'pick' ? 'source' : 'pick');
-document.addEventListener('keydown',e => { if (e.key === 'Escape' && view === 'pick') showKeyView('source'); });
+document.addEventListener('keydown',e => {
+  if(e.key!=='Escape')return;
+  if(view==='pick')showKeyView('source');
+});
 keyCanvas.onclick = e => {
   if (view !== 'pick' || video.seeking || video.readyState < 2) return;
   const rect = keyCanvas.getBoundingClientRect();
@@ -1793,7 +1382,7 @@ keyCanvas.onclick = e => {
   if (x < 0 || y < 0 || x >= keyCanvas.width || y >= keyCanvas.height) return;
   const pixel = keyCtx.getImageData(x,y,1,1).data;
   $('keyColor').value = '#' + Array.from(pixel.slice(0,3),channel => channel.toString(16).padStart(2,'0')).join('');
-  view = 'mask'; edited();
+  edited();
 };
 function previewAt(time) {
   view = 'source'; stopClip(); render();
@@ -1813,6 +1402,27 @@ for (const [id,field] of [['markIn','from'],['markOut','to']]) $(id).onclick = (
 };
 $('srcTab').onclick = () => { view = 'source'; render(); };
 $('gifTab').onclick = () => { if (output) { stopClip(); view = 'gif'; render(); } };
+$('qualityTab').onclick = () => { if(qualityOutput){stopClip();view='quality';render();} };
+$('navFirst').onclick=()=>{
+  const player=currentPlayer();
+  if(player){player.seek(0);return;}
+  if(media&&view==='source'){stopClip();video.currentTime=0;renderNavigation();}
+};
+$('navLast').onclick=()=>{
+  const player=currentPlayer();
+  if(player){player.seek(player.frames.length-1);return;}
+  if(media&&view==='source'){stopClip();video.currentTime=Math.max(0,media.duration-.001);renderNavigation();}
+};
+$('navToggle').onclick=async()=>{
+  const player=currentPlayer();
+  if(player){if(player.playing)player.pause();else player.play();return;}
+  if(!media||view!=='source')return;
+  if(!video.paused){stopClip();renderNavigation();return;}
+  if(video.ended||video.currentTime>=media.duration-.01)video.currentTime=0;
+  try{await video.play();}catch{message('playError',true);}
+  renderNavigation();
+};
+for(const event of ['play','pause','ended'])video.addEventListener(event,renderNavigation);
 $('playClip').onclick = async () => {
   if (clipPlaying) { stopClip(); return; }
   const s = limits(); if (!s) return;
@@ -1849,7 +1459,7 @@ async function openFile(file) {
   loadController?.abort();
   const controller = new AbortController();
   loadController = controller;
-  stopClip(); clearResult(); view = 'source'; unload(video);
+  stopClip(); clearResult(); clearQuality(); view = 'source'; unload(video);
   if (sourceUrl) URL.revokeObjectURL(sourceUrl);
   sourceUrl = ''; media = null;
   for (const id of ['from','to','inRange','outRange']) $(id).value = 0;
@@ -1866,7 +1476,7 @@ async function openFile(file) {
     media = {file, duration, w:video.videoWidth, h:video.videoHeight};
     for (const id of ['from','to','inRange','outRange']) $(id).max = duration;
     $('from').value = $('inRange').value = 0;
-    $('to').value = $('outRange').value = Math.min(duration, 3);
+    $('to').value = $('outRange').value = Math.min(duration, 30);
     message(null); render();
   } catch (e) {
     if (controller.signal.aborted) return;
@@ -1898,13 +1508,26 @@ function encodeFrame(worker, payload, signal) {
   });
 }
 $('cancel').onclick = () => job?.controller.abort();
-$('convert').onclick = async () => {
+$('convert').onclick = () => createGif(false);
+$('qualityPreview').onclick = () => {
+  if(job){
+    if(job.previewOnly){job.controller.abort();view='source';render();}
+    return;
+  }
+  if(view==='quality'){view='source';render();return;}
+  if(qualityOutput){
+    stopClip();view='quality';message(null);qualityOutput.player.play();render();
+  }else createGif(true);
+};
+async function createGif(previewOnly) {
   const s = limits();
   const wait = loopWait(s);
-  if (!s || !wait.valid || job) return;
+  if (!s || (!previewOnly&&!wait.valid) || job) return;
   stopClip(); view = 'source'; message(null);
   const controller = new AbortController(), signal = controller.signal;
-  job = {controller, done:0, count:s.frames}; render();
+  const started=performance.now();
+  const indices=previewOnly?qualityFrameIndices(s):null, count=previewOnly?indices.length:s.frames;
+  job = {controller, done:0, count, previewOnly}; render();
   const reader = document.createElement('video');
   reader.muted = true; reader.playsInline = true; reader.preload = 'auto';
   let worker, workerUrl;
@@ -1916,37 +1539,46 @@ $('convert').onclick = async () => {
     const ctx = canvas.getContext('2d',{alpha:false,willReadFrequently:true});
     ctx.imageSmoothingQuality = 'high';
     await mediaEvent(reader,'loadeddata',() => { reader.src = sourceUrl; },signal,'seekError');
-    const parts = [], colors = Number($('colors').value), repeat = $('loop').checked ? 0 : -1;
+    const parts = [], playbackFrames=[], colors = Number($('colors').value), repeat = previewOnly||$('loop').checked ? 0 : -1;
     const key = readColorKey();
-    for (let i = 0; i < s.frames; i++) {
+    for (let n = 0; n < count; n++) {
+      const i=previewOnly?indices[n]:n;
       signal.throwIfAborted();
-      const time = s.start + s.duration * i / s.frames;
+      const time = frameTime(s,i);
       if (Math.abs(reader.currentTime - time) > 1e-7)
         await mediaEvent(reader,'seeked',() => { reader.currentTime = time; },signal,'seekError');
       ctx.drawImage(reader,0,0,s.w,s.h);
       const rgba = ctx.getImageData(0,0,s.w,s.h).data.buffer;
-      const last = i === s.frames - 1;
-      const ticks = frameTicks(s,i) + (last ? wait.ticks : 0);
-      const chunk = await encodeFrame(worker,{rgba,w:s.w,h:s.h,colors,repeat,key,delay:ticks*10,first:i===0,last},signal);
-      parts.push(chunk); job.done = i + 1; render();
+      const last = n === count - 1;
+      const ticks = previewOnly?50:frameTicks(s,i) + (last ? wait.ticks : 0);
+      const chunk = await encodeFrame(worker,{rgba,w:s.w,h:s.h,colors,repeat,key,delay:ticks*10,first:n===0,last},signal);
+      playbackFrames.push(standaloneGifFrame(chunk,n===0,last,s.w,s.h,ticks*10));
+      parts.push(chunk); job.done = n + 1; render();
     }
     signal.throwIfAborted();
     const blob = new Blob(parts,{type:'image/gif'});
     const url = URL.createObjectURL(blob);
-    clearResult(); output = {blob,url,w:s.w,h:s.h,duration:(s.ticks + wait.ticks)/100}; view = 'gif';
-    $('gif').src = url;
-    $('download').href = url;
-    $('download').download = media.file.name.replace(/\.[^.]+$/,'') + '_' + fmt(s.start) + '-' + fmt(s.end) + 's.gif';
+    if(previewOnly){
+      clearQuality();qualityOutput={url,times:indices.map(i=>frameTime(s,i))};
+      qualityOutput.player=new GifFramePlayer($('qualityGif'),playbackFrames,true,renderNavigation,()=>message('playbackError',true));
+      view='quality';qualityOutput.player.play();
+    } else {
+      clearResult();output={blob,url,w:s.w,h:s.h,duration:(s.ticks+wait.ticks)/100,elapsed:performance.now()-started};
+      output.player=new GifFramePlayer($('gif'),playbackFrames,repeat===0,renderNavigation,()=>message('playbackError',true));
+      $('download').href=url;
+      $('download').download=media.file.name.replace(/\.[^.]+$/,'')+'_'+fmt(s.start)+'-'+fmt(s.end)+'s.gif';
+      view='gif';output.player.play();
+    }
     message(null);
   } catch (e) {
-    if (signal.aborted) message('canceled');
-    else message(e.message === 'seekError' ? 'seekError' : 'encodeError',true);
+    if (signal.aborted) message(previewOnly?'previewCanceled':'canceled');
+    else message(e.message === 'seekError' ? 'seekError' : (previewOnly?'previewError':'encodeError'),true);
   } finally {
     worker?.terminate();
     if (workerUrl) URL.revokeObjectURL(workerUrl);
     unload(reader); job = null; render();
   }
-};
+}
 localize();
 
 </script>
